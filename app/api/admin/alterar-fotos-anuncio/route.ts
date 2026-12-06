@@ -1,22 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { erroServidor } from '@/lib/erroServidor'
-import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
+import { lerCorpoJson } from '@/lib/corpoJson'
+import { localizarFicheiro, removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 
-const TIPOS_PERMITIDOS: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-}
-const TAMANHO_MAXIMO = 10 * 1024 * 1024 // igual ao limite dos buckets de fotos de anúncios
 const MAX_FOTOS_NOVAS = 10
 const ID_VALIDO = /^[0-9a-f-]{8,64}$/i
 
 /**
  * Onde cada tipo de anúncio guarda as fotos:
  *  - lista: coluna com a lista de URLs; primeira: coluna que replica a 1.ª foto (se existir);
- *  - dono: coluna com o id do autor (a pasta do Storage é o id do autor, para que a
+ *  - dono: coluna com o id do autor (as fotos novas passam para a pasta do autor, para que a
  *    limpeza de uma conta eliminada apanhe também estas fotos).
  */
 const TABELAS = {
@@ -39,50 +33,39 @@ function lerUrls(valor: unknown): string[] {
 /**
  * Um administrador substitui as fotos de um anúncio de outro utilizador (remove
  * as que quiser e/ou acrescenta novas). Só administradores (perfis.eh_admin).
- * Corpo: multipart/form-data com `tabela`, `id`, `manter` (JSON com os URLs a
- * manter, por ordem) e `fotos` (ficheiros novos, a acrescentar no fim).
+ *
+ * As fotos novas são enviadas pelo browser diretamente para o Storage (bucket
+ * "publicacoes-fotos", na pasta do administrador), como nos formulários normais —
+ * assim não passam pelo servidor, que tem limite de tamanho. Esta rota recebe só
+ * JSON: `tabela`, `id`, `manter` (URLs a manter, por ordem) e `novas` (URLs das
+ * fotos já enviadas). Passa as novas para a pasta do autor e grava a lista.
  */
 export async function POST(request: NextRequest) {
   const autorizacao = await exigirAdmin()
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
 
-  let formulario: FormData
-  try {
-    formulario = await request.formData()
-  } catch {
-    return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 })
+  const { tabela, id, manter: manterPedido, novas: novasPedido } = await lerCorpoJson(request)
+
+  // Só aceita fotos do Storage da app, no bucket das publicações.
+  const novas = [...new Set(lerUrls(novasPedido))].filter((url) => localizarFicheiro(url)?.bucket === 'publicacoes-fotos')
+
+  // Qualquer recusa daqui para a frente apaga as fotos novas já enviadas, para não ficarem órfãs.
+  async function recusar(mensagem: string, status: number) {
+    await removerFicheirosPorUrl(supabase, novas)
+    return NextResponse.json({ error: mensagem }, { status })
   }
 
-  const tabela = formulario.get('tabela')
-  const id = formulario.get('id')
-  if (!eTabela(tabela) || typeof id !== 'string' || !ID_VALIDO.test(id)) {
-    return NextResponse.json({ error: 'Anúncio em falta.' }, { status: 400 })
-  }
+  if (!eTabela(tabela) || typeof id !== 'string' || !ID_VALIDO.test(id)) return recusar('Anúncio em falta.', 400)
+  if (novas.length > MAX_FOTOS_NOVAS) return recusar(`No máximo ${MAX_FOTOS_NOVAS} fotos novas de cada vez.`, 400)
   const config = TABELAS[tabela]
 
-  let manterPedido: string[] = []
-  try {
-    manterPedido = lerUrls(JSON.parse(String(formulario.get('manter') ?? '[]')))
-  } catch {
-    return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 })
+  const { data: linha, error: erroLer } = await supabase.from(tabela).select('*').eq('id', id).maybeSingle()
+  if (erroLer) {
+    await removerFicheirosPorUrl(supabase, novas)
+    return erroServidor('admin/alterar-fotos-anuncio/ler', erroLer, 'Não foi possível ler o anúncio.')
   }
-
-  const novos = formulario.getAll('fotos').filter((f): f is File => f instanceof File && f.size > 0)
-  if (novos.length > MAX_FOTOS_NOVAS) {
-    return NextResponse.json({ error: `No máximo ${MAX_FOTOS_NOVAS} fotos novas de cada vez.` }, { status: 400 })
-  }
-  for (const ficheiro of novos) {
-    if (!TIPOS_PERMITIDOS[ficheiro.type]) {
-      return NextResponse.json({ error: 'Formato de imagem não suportado (JPG, PNG, WebP ou GIF).' }, { status: 400 })
-    }
-    if (ficheiro.size > TAMANHO_MAXIMO) {
-      return NextResponse.json({ error: 'Uma das imagens tem mais de 10 MB.' }, { status: 400 })
-    }
-  }
-
-  const { data: linha } = await supabase.from(tabela).select('*').eq('id', id).maybeSingle()
-  if (!linha) return NextResponse.json({ error: 'O anúncio não existe.' }, { status: 404 })
+  if (!linha) return recusar('O anúncio não existe.', 404)
   const registo = linha as Record<string, unknown>
 
   // Fotos atuais (anúncios antigos só têm a primeira foto em foto_url).
@@ -91,40 +74,38 @@ export async function POST(request: NextRequest) {
   const atuais = lista.length > 0 ? lista : primeira ? [primeira] : []
 
   // Só se mantêm URLs que o anúncio já tem (nunca se aceita um URL de fora).
-  const manter = manterPedido.filter((url, i) => atuais.includes(url) && manterPedido.indexOf(url) === i)
+  const manterLista = lerUrls(manterPedido)
+  const manter = manterLista.filter((url, i) => atuais.includes(url) && manterLista.indexOf(url) === i)
 
-  // Pasta e bucket onde ficam as fotos novas. Os produtos de produtor usam
-  // "produtos-fotos" com o id do produtor; tudo o resto, "publicacoes-fotos" com o id do autor.
-  let bucket: 'publicacoes-fotos' | 'produtos-fotos' = 'publicacoes-fotos'
-  let pasta = typeof registo[config.dono] === 'string' ? (registo[config.dono] as string) : null
-  if (tabela === 'produtos' && !registo.segunda_mao && typeof registo.produtor_id === 'string') {
-    bucket = 'produtos-fotos'
-    pasta = registo.produtor_id
-  }
-  if (novos.length > 0 && !pasta) {
-    return NextResponse.json({ error: 'Não foi possível identificar o autor do anúncio.' }, { status: 400 })
-  }
-
-  const novasUrls: string[] = []
-  for (const ficheiro of novos) {
-    const caminho = `${pasta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${TIPOS_PERMITIDOS[ficheiro.type]}`
-    const { error: erroUpload } = await supabase.storage.from(bucket).upload(caminho, ficheiro, { contentType: ficheiro.type })
-    if (erroUpload) {
-      await removerFicheirosPorUrl(supabase, novasUrls)
-      return erroServidor('admin/alterar-fotos-anuncio/upload', erroUpload, 'Não foi possível enviar as fotos.')
+  // Passa as fotos novas da pasta do administrador para a pasta do autor do anúncio.
+  // Se a passagem falhar, a foto fica onde está (o URL continua a funcionar).
+  const pasta = typeof registo[config.dono] === 'string' ? (registo[config.dono] as string) : null
+  const novasFinais: string[] = []
+  for (const url of novas) {
+    const ficheiro = localizarFicheiro(url)
+    if (!ficheiro || !pasta || ficheiro.caminho.split('/')[0] === pasta) {
+      novasFinais.push(url)
+      continue
     }
-    novasUrls.push(supabase.storage.from(bucket).getPublicUrl(caminho).data.publicUrl)
+    const destino = `${pasta}/${ficheiro.caminho.split('/').pop()}`
+    const { error: erroMover } = await supabase.storage.from('publicacoes-fotos').move(ficheiro.caminho, destino)
+    if (erroMover) {
+      console.warn('[admin/alterar-fotos-anuncio] não foi possível mover a foto para a pasta do autor:', erroMover.message)
+      novasFinais.push(url)
+    } else {
+      novasFinais.push(supabase.storage.from('publicacoes-fotos').getPublicUrl(destino).data.publicUrl)
+    }
   }
 
-  const finais = [...manter, ...novasUrls]
+  const finais = [...manter, ...novasFinais]
   const alteracoes: Record<string, unknown> = { [config.lista]: finais }
   if (config.primeira) alteracoes[config.primeira] = finais[0] ?? null
 
-  const { error: erroGuardar } = await supabase.from(tabela).update(alteracoes).eq('id', id)
-  if (erroGuardar) {
+  const { data: atualizadas, error: erroGuardar } = await supabase.from(tabela).update(alteracoes).eq('id', id).select('id')
+  if (erroGuardar || !atualizadas || atualizadas.length === 0) {
     // Os ficheiros novos já foram enviados: não os deixar órfãos.
-    await removerFicheirosPorUrl(supabase, novasUrls)
-    return erroServidor('admin/alterar-fotos-anuncio/guardar', erroGuardar, 'Não foi possível guardar as fotos.')
+    await removerFicheirosPorUrl(supabase, novasFinais)
+    return erroServidor('admin/alterar-fotos-anuncio/guardar', erroGuardar ?? 'nenhuma linha atualizada', 'Não foi possível guardar as fotos.')
   }
 
   // As fotos que deixaram de ser usadas saem do Storage.

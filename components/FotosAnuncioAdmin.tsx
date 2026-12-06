@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale } from '@/lib/i18n'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import { createClient } from '@/lib/supabase'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 
 export type TabelaAnuncio = 'boletos_servicos' | 'biblioteca_itens' | 'materiais_circulares' | 'jeira_projetos' | 'produtos'
 
@@ -56,16 +58,33 @@ export default function FotosAnuncioAdmin({
     setAGuardar(true)
     setMensagem('')
     setErro('')
-    const corpo = new FormData()
-    corpo.append('tabela', tabela)
-    corpo.append('id', id)
-    corpo.append('manter', JSON.stringify(fotosExistentes))
-    for (const ficheiro of ficheirosNovos) corpo.append('fotos', ficheiro)
     try {
-      const resposta = await fetch('/api/admin/alterar-fotos-anuncio', { method: 'POST', body: corpo })
+      // As fotos novas vão direto do browser para o Storage (sem o limite de tamanho do servidor).
+      let novas: string[] = []
+      if (ficheirosNovos.length > 0) {
+        const { data: dadosUser } = await createClient().auth.getUser()
+        if (!dadosUser.user) {
+          setErro(t('fotosadmin.erro'))
+          setAGuardar(false)
+          return
+        }
+        const envio = await enviarFotosPublicacao(ficheirosNovos, dadosUser.user.id)
+        if ('erro' in envio) {
+          setErro(envio.erro)
+          setAGuardar(false)
+          return
+        }
+        novas = envio.urls
+      }
+
+      const resposta = await fetch('/api/admin/alterar-fotos-anuncio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tabela, id, manter: fotosExistentes, novas }),
+      })
       const dados = await resposta.json().catch(() => ({}))
       if (!resposta.ok) {
-        setErro(dados.error || t('fotosadmin.erro'))
+        setErro(`${dados.error || t('fotosadmin.erro')} (${resposta.status})`)
       } else {
         const finais: string[] = Array.isArray(dados.fotos) ? dados.fotos : []
         setFotosExistentes(finais)
@@ -75,8 +94,8 @@ export default function FotosAnuncioAdmin({
         aoGuardar?.(finais)
         router.refresh()
       }
-    } catch {
-      setErro(t('fotosadmin.erro'))
+    } catch (e) {
+      setErro(`${t('fotosadmin.erro')} ${e instanceof Error ? e.message : ''}`.trim())
     }
     setAGuardar(false)
   }
