@@ -13,6 +13,7 @@ import { LocaleProvider } from '@/lib/i18n'
 import { URL_SITE } from '@/lib/metadados'
 import Link from 'next/link'
 import Image from 'next/image'
+import { Analytics } from '@vercel/analytics/next'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -90,6 +91,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <RodapeApp />
           <ChatbotAjuda />
         </LocaleProvider>
+        {/* Estatísticas de visitas da Vercel (sem cookies). Ver o painel em vercel.com > projeto > Analytics. */}
+        <Analytics />
       </body>
     </html>
   )

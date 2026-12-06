@@ -19,6 +19,7 @@
     "@capacitor/core": "^8.6.3",
     "@supabase/ssr": "^0.5.0",
     "@supabase/supabase-js": "^2.45.0",
+    "@vercel/analytics": "^2.0.1",
     "leaflet": "1.9.4",
     "next": "^16.3.5",
     "react": "^19.1.0",
