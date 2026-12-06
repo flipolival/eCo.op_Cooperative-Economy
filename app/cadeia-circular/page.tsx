@@ -485,7 +485,7 @@ export default function CadeiaCircularPage() {
               {t('roteiro.vemDe')}
               <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
                 <option value="">{t('rmp.naoContinua')}</option>
-                {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
+                {ETAPAS.map((etapaPrecedente) => {
                   const opcoes = materiais
                     .filter((m) => m.etapa === etapaPrecedente.valor)
                     .sort((a, b) => a.titulo.localeCompare(b.titulo))
@@ -500,8 +500,8 @@ export default function CadeiaCircularPage() {
                 })}
               </select>
               <small style={{ color: 'var(--texto-suave)' }}>
-                Escolhe se este material é a continuação de outra publicação de uma etapa anterior (ex: uma
-                transformação que usa uma matéria-prima já publicada) — isso permite mostrar a rota completa no mapa.
+                Escolhe se este material vem de outra publicação, de qualquer etapa (ex: resíduos de uma
+                publicação que passam a matéria-prima de outra) — isso permite mostrar a rota completa no mapa.
               </small>
             </label>
           )}

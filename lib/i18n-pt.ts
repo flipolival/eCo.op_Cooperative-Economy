@@ -1442,7 +1442,7 @@ export const PT: Record<string, string> = {
   'rmp.vemDe': 'Este material provém de... (opcional)',
   'rmp.naoContinua': 'Não continua nenhuma publicação existente',
   'rmp.escolheOrigem':
-    'Escolhe se este material é a continuação de outra publicação de uma etapa anterior — isso permite mostrar a rota completa no mapa.',
+    'Escolhe se este material é a continuação de outra publicação, de qualquer etapa (ex: resíduos que passam a matéria-prima de outra) — isso permite mostrar a rota completa no mapa.',
   'rmp.localizacaoObrigatoria': 'Localização (obrigatório)',
   'rmp.descricao': 'Descrição',
   'rmp.aGuardar': 'A guardar...',

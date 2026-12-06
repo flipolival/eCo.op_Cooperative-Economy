@@ -1436,7 +1436,7 @@ export const EN: Record<string, string> = {
   'rmp.vemDe': 'This material comes from... (optional)',
   'rmp.naoContinua': 'Not a continuation of an existing post',
   'rmp.escolheOrigem':
-    'Choose whether this material continues from another post in an earlier stage — this lets the full route be shown on the map.',
+    'Choose whether this material continues from another post, from any stage (e.g. waste that becomes the raw material of another post) — this lets the full route be shown on the map.',
   'rmp.localizacaoObrigatoria': 'Location (required)',
   'rmp.descricao': 'Description',
   'rmp.aGuardar': 'Saving...',

@@ -1402,7 +1402,7 @@ export const ES: Record<string, string> = {
   "rmp.unidadeCaixa": "caja",
   "rmp.vemDe": "Este material procede de... (opcional)",
   "rmp.naoContinua": "No continúa ninguna publicación existente",
-  "rmp.escolheOrigem": "Elige si este material es la continuación de otra publicación de una etapa anterior — esto permite mostrar la ruta completa en el mapa.",
+  "rmp.escolheOrigem": "Elige si este material es la continuación de otra publicación, de cualquier etapa (p. ej. residuos que pasan a materia prima de otra) — esto permite mostrar la ruta completa en el mapa.",
   "rmp.localizacaoObrigatoria": "Ubicación (obligatoria)",
   "rmp.descricao": "Descripción",
   "rmp.aGuardar": "Guardando...",

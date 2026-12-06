@@ -314,7 +314,7 @@ export default function EditarMaterialPage() {
           {t('rmp.vemDe')}
           <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
             <option value="">{t('rmp.naoContinua')}</option>
-            {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
+            {ETAPAS.map((etapaPrecedente) => {
               const opcoes = todosMateriais
                 .filter((m) => m.etapa === etapaPrecedente.valor && m.id !== params.id)
                 .sort((a, b) => a.titulo.localeCompare(b.titulo))
