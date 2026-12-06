@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { useLocale } from '@/lib/i18n'
+import CampoHora from '@/components/CampoHora'
 import type { PontoMapa } from '@/lib/supabase'
 import {
   ESTADOS_JEIRA,
@@ -203,11 +204,11 @@ export default function EditarProjetoJeiraPage() {
         <div className="form-row">
           <label>
             {t('jeira.horaInicio')}
-            <input type="time" value={horaInicio} onChange={(e) => setHoraInicio(e.target.value)} disabled={!prazo} />
+            <CampoHora value={horaInicio} onChange={setHoraInicio} disabled={!prazo} />
           </label>
           <label>
             {t('jeira.horaFim')}
-            <input type="time" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} disabled={!prazo || !horaInicio} />
+            <CampoHora value={horaFim} onChange={setHoraFim} disabled={!prazo || !horaInicio} />
           </label>
         </div>
         <label>

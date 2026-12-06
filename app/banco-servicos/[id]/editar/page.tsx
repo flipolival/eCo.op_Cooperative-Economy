@@ -11,6 +11,7 @@ import SeletorDisponibilidadeSemanal, {
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { useLocale } from '@/lib/i18n'
+import CampoHora from '@/components/CampoHora'
 import type { DisponibilidadeServico } from '@/lib/supabase'
 
 export default function EditarServicoPage() {
@@ -237,11 +238,11 @@ export default function EditarServicoPage() {
               </label>
               <label>
                 {t('banco.horaPartida')}
-                <input type="time" value={horaPartida} onChange={(e) => setHoraPartida(e.target.value)} />
+                <CampoHora value={horaPartida} onChange={setHoraPartida} />
               </label>
               <label>
                 {t('banco.horaChegada')}
-                <input type="time" value={horaChegada} onChange={(e) => setHoraChegada(e.target.value)} />
+                <CampoHora value={horaChegada} onChange={setHoraChegada} />
               </label>
             </div>
             <small style={{ color: 'var(--texto-suave)', margin: '-0.5rem 0 0' }}>{t('banco.ajudaBoleias')}</small>

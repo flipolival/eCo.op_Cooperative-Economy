@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import CampoHora from '@/components/CampoHora'
 import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
 import { membrosDaCooperativa } from '@/lib/comunidadeFiltro'
@@ -281,11 +282,11 @@ function JeiraConteudo() {
           <div className="form-row">
             <label>
               {t('jeira.horaInicio')}
-              <input type="time" value={horaInicio} onChange={(e) => setHoraInicio(e.target.value)} disabled={!prazo} />
+              <CampoHora value={horaInicio} onChange={setHoraInicio} disabled={!prazo} />
             </label>
             <label>
               {t('jeira.horaFim')}
-              <input type="time" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} disabled={!prazo || !horaInicio} />
+              <CampoHora value={horaFim} onChange={setHoraFim} disabled={!prazo || !horaInicio} />
             </label>
           </div>
           <label>

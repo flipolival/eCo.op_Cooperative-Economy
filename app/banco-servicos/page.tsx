@@ -14,6 +14,7 @@ import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
+import CampoHora from '@/components/CampoHora'
 import type { ServicoBoleto, PontoMapa, Comunidade, Produto, ItemBiblioteca, MaterialCircular } from '@/lib/supabase'
 import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
@@ -399,11 +400,11 @@ export default function BancoServicosPage() {
                 </label>
                 <label>
                   {t('banco.horaPartida')}
-                  <input type="time" value={horaPartida} onChange={(e) => setHoraPartida(e.target.value)} />
+                  <CampoHora value={horaPartida} onChange={setHoraPartida} />
                 </label>
                 <label>
                   {t('banco.horaChegada')}
-                  <input type="time" value={horaChegada} onChange={(e) => setHoraChegada(e.target.value)} />
+                  <CampoHora value={horaChegada} onChange={setHoraChegada} />
                 </label>
               </div>
               <small style={{ color: 'var(--texto-suave)', margin: '-0.5rem 0 0' }}>{t('banco.ajudaBoleias')}</small>

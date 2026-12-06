@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
+import CampoHora from '@/components/CampoHora'
 export type SlotDia = {
   ativo: boolean
   horaInicio: string
@@ -57,18 +58,14 @@ export default function SeletorDisponibilidadeSemanal({
             </label>
             {slots[dia]?.ativo && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-                <input
-                  type="time"
+                <CampoHora
                   value={slots[dia]?.horaInicio || '09:00'}
-                  onChange={(e) => atualizarDia(dia, { horaInicio: e.target.value })}
-                  style={{ width: '110px' }}
+                  onChange={(v) => atualizarDia(dia, { horaInicio: v })}
                 />
                 <span style={{ fontSize: '0.8rem', color: 'var(--texto-suave)' }}>{t('disp.ate')}</span>
-                <input
-                  type="time"
+                <CampoHora
                   value={slots[dia]?.horaFim || '18:00'}
-                  onChange={(e) => atualizarDia(dia, { horaFim: e.target.value })}
-                  style={{ width: '110px' }}
+                  onChange={(v) => atualizarDia(dia, { horaFim: v })}
                 />
                 <button
                   type="button"

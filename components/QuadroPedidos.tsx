@@ -7,6 +7,7 @@ import NovaCategoriaGenerica from './NovaCategoriaGenerica'
 import { pontoDentroDoPoligono } from '@/lib/geografia'
 import type { PontoMapa } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import CampoHora from '@/components/CampoHora'
 import { indexarPorUserId } from '@/lib/relacoes'
 
 type Categoria = { valor: string; nome: string }
@@ -555,7 +556,7 @@ export default function QuadroPedidos({
                             </label>
                             <label style={{ flex: '1 1 120px' }}>
                               {t('qp.hora')}
-                              <input type="time" value={ofertaHora} onChange={(e) => setOfertaHora(e.target.value)} required />
+                              <CampoHora value={ofertaHora} onChange={setOfertaHora} required />
                             </label>
                             <label style={{ flex: '1 1 120px' }}>
                               {t('qp.duracaoHoras')}
