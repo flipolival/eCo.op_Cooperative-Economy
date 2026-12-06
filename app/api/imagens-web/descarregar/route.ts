@@ -5,12 +5,20 @@ import { erroServidor } from '@/lib/erroServidor'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+// Os endereços da API vêm ora de cdn.pixabay.com, ora de pixabay.com/get/...
+// (que redireciona para o CDN). Só estes dois servidores são aceites.
+const HOSTS = ['cdn.pixabay.com', 'pixabay.com']
+const MAX_REDIRECIONAMENTOS = 3
+
+function urlPermitido(u: URL): boolean {
+  return u.protocol === 'https:' && HOSTS.includes(u.hostname) && !u.port && !u.username && !u.password
+}
 
 // GET /api/imagens-web/descarregar?url=https://cdn.pixabay.com/...
 // Descarrega a imagem escolhida e devolve-a ao browser, que a trata como uma
 // foto normal (o Pixabay não permite usar as imagens diretamente nos
 // anúncios, têm de ser guardadas no nosso armazenamento). Só aceita o
-// servidor de imagens do Pixabay e não segue redirecionamentos (evita SSRF).
+// servidores de imagens do Pixabay e valida cada redirecionamento (evita SSRF).
 export async function GET(request: NextRequest) {
   const auth = await exigirUtilizador()
   if ('erro' in auth) return auth.erro
@@ -21,7 +29,7 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Endereço inválido.' }, { status: 400 })
   }
-  if (alvo.protocol !== 'https:' || alvo.hostname !== 'cdn.pixabay.com' || alvo.port || alvo.username || alvo.password) {
+  if (!urlPermitido(alvo)) {
     return NextResponse.json({ error: 'Só se aceitam imagens do Pixabay.' }, { status: 400 })
   }
 
@@ -30,7 +38,21 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const resposta = await fetch(alvo, { redirect: 'error', signal: AbortSignal.timeout(10000) })
+    let resposta = await fetch(alvo, { redirect: 'manual', signal: AbortSignal.timeout(10000) })
+    for (let i = 0; resposta.status >= 300 && resposta.status < 400; i++) {
+      const destino = resposta.headers.get('location')
+      let proximo: URL | null = null
+      try {
+        proximo = destino ? new URL(destino, alvo) : null
+      } catch {
+        proximo = null
+      }
+      if (i >= MAX_REDIRECIONAMENTOS || !proximo || !urlPermitido(proximo)) {
+        return NextResponse.json({ error: 'Só se aceitam imagens do Pixabay.' }, { status: 400 })
+      }
+      alvo = proximo
+      resposta = await fetch(alvo, { redirect: 'manual', signal: AbortSignal.timeout(10000) })
+    }
     if (!resposta.ok) {
       return erroServidor('imagens-web-dl', `Pixabay respondeu ${resposta.status}`, 'Não foi possível obter a imagem.', 502)
     }
