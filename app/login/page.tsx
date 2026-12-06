@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import ReenviarConfirmacao from '@/components/ReenviarConfirmacao'
 import { caminhoSeguro } from '@/lib/proximo'
+import { useRedirecionarSeComSessao } from '@/lib/useRedirecionarSeComSessao'
 
 export default function LoginPage() {
   const { t } = useLocale()
@@ -15,6 +16,8 @@ export default function LoginPage() {
   const [emailPorConfirmar, setEmailPorConfirmar] = useState(false)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  // Já tem sessão (ex: voltou a esta página com o botão "voltar"): segue em frente.
+  useRedirecionarSeComSessao()
   // Destino pedido por um link (ex: convite para uma comunidade), lido no browser.
   const [proximo, setProximo] = useState<string | null>(null)
 
@@ -46,7 +49,8 @@ export default function LoginPage() {
       .eq('user_id', data.user.id)
       .maybeSingle()
 
-    router.push(proximo || (produtor ? '/produtor/dashboard' : '/forum'))
+    // replace: o formulário de login não fica no histórico, senão "voltar" regressava a ele.
+    router.replace(proximo || (produtor ? '/produtor/dashboard' : '/forum'))
   }
 
   return (

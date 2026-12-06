@@ -7,6 +7,7 @@ import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
 import { caminhoSeguro } from '@/lib/proximo'
+import { useRedirecionarSeComSessao } from '@/lib/useRedirecionarSeComSessao'
 import RecortarFoto from '@/components/RecortarFoto'
 
 
@@ -34,6 +35,8 @@ export default function RegistoConsumidorPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  // Já tem sessão (ex: voltou a esta página com o botão "voltar"): segue em frente.
+  useRedirecionarSeComSessao()
   // Destino pedido por um link (ex: convite para uma comunidade), lido no browser.
   const [proximo, setProximo] = useState<string | null>(null)
 
@@ -104,7 +107,7 @@ export default function RegistoConsumidorPage() {
 
     // Se a confirmação por email estiver desativada, já há sessão iniciada
     if (authData.session) {
-      router.push(proximo || (tipo === 'produtor' ? '/produtor/dashboard' : '/forum'))
+      router.replace(proximo || (tipo === 'produtor' ? '/produtor/dashboard' : '/forum'))
       return
     }
 
