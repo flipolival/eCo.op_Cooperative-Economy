@@ -245,22 +245,27 @@ function EditarPerfilConteudo() {
     // insert porque pode já existir uma linha de uma passagem anterior
     // por produtor/prestador.
     if (tipo === 'produtor') {
-      const { error: erroProdutor } = await supabase.from('produtores').upsert(
-        {
-          user_id: userId,
-          nome: nomeExibicao.trim(),
-          nome_negocio: nomeNegocio.trim() || null,
-          localidade: localidade.trim() || null,
-          regiao: regiao.length >= 3 ? regiao : regiaoInicial,
-          telefone: telefone.trim() || null,
-          foto_url: novoFotoUrl,
-          // Por agora a mensalidade ainda não existe (fase de teste), por
-          // isso fica aprovado/visível desde logo — no futuro, a aprovação
-          // passa a ficar condicionada à confirmação do pagamento.
-          aprovado: true,
-        },
-        { onConflict: 'user_id' }
-      )
+      const camposProdutor = {
+        nome: nomeExibicao.trim(),
+        nome_negocio: nomeNegocio.trim() || null,
+        localidade: localidade.trim() || null,
+        regiao: regiao.length >= 3 ? regiao : regiaoInicial,
+        telefone: telefone.trim() || null,
+        foto_url: novoFotoUrl,
+      }
+      // Se já existe linha em "produtores", só se atualizam os campos do perfil:
+      // o UPDATE não envia "aprovado" nem "user_id" (colunas protegidas por um
+      // trigger na base de dados) e não passa pelo INSERT do upsert, que também
+      // dispara esses controlos. "aprovado: true" só segue ao criar a linha
+      // (por agora a mensalidade ainda não existe, por isso fica visível desde logo).
+      const { data: produtorExistente } = await supabase
+        .from('produtores')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle()
+      const { error: erroProdutor } = produtorExistente
+        ? await supabase.from('produtores').update(camposProdutor).eq('user_id', userId)
+        : await supabase.from('produtores').insert({ user_id: userId, ...camposProdutor, aprovado: true })
 
       if (erroProdutor) {
         setErro(erroProdutor.message)
