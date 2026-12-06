@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import SeletorOrigensMaterial from '@/components/SeletorOrigensMaterial'
 import { useLocale } from '@/lib/i18n'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
@@ -71,7 +72,7 @@ export default function CadeiaCircularPage() {
   const [fotos, setFotos] = useState<File[]>([])
   const [localidade, setLocalidade] = useState('')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
-  const [origemId, setOrigemId] = useState('')
+  const [origemIds, setOrigemIds] = useState<string[]>([])
   const [aPublicar, setAPublicar] = useState(false)
   const [erro, setErro] = useState('')
   const [apenasCooperativa, setApenasCooperativa] = useState(false)
@@ -224,7 +225,7 @@ export default function CadeiaCircularPage() {
         descricao: descricao.trim() || null,
         localidade: localidade.trim() || null,
         regiao: regiao.length >= 3 ? regiao : null,
-        origem_id: origemId || null,
+        origem_id: origemIds[0] || null,
         variedade: categoria === 'Sementes' ? variedade.trim() || null : null,
         epoca_plantio: categoria === 'Sementes' ? epocaPlantio.trim() || null : null,
         visivel_apenas_cooperativa: apenasCooperativa,
@@ -238,6 +239,17 @@ export default function CadeiaCircularPage() {
       setErro(t('erro.publicar') + ' ' + (error?.message || ''))
       setAPublicar(false)
       return
+    }
+
+    // Lista completa de origens (origem_id, acima, guarda só a primeira).
+    if (origemIds.length > 0) {
+      const { error: erroOrigens } = await supabase
+        .from('materiais_circulares_origens')
+        .insert(origemIds.map((origem) => ({ material_id: novoMaterial.id, origem_id: origem })))
+      if (erroOrigens) {
+        console.error('Não foi possível guardar as origens do material:', erroOrigens)
+        window.alert(t('orig.erroGuardar'))
+      }
     }
 
     await enviarNotificacaoNovidade({
@@ -258,7 +270,7 @@ export default function CadeiaCircularPage() {
     setFotos([])
     setLocalidade('')
     setRegiao([])
-    setOrigemId('')
+    setOrigemIds([])
     setAceitaDinheiro(false)
     setAceitaBoletos(false)
     setEhDoacao(true)
@@ -481,29 +493,7 @@ export default function CadeiaCircularPage() {
           </label>
 
           {materiais.length > 0 && (
-            <label>
-              {t('roteiro.vemDe')}
-              <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
-                <option value="">{t('rmp.naoContinua')}</option>
-                {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
-                  const opcoes = materiais
-                    .filter((m) => m.etapa === etapaPrecedente.valor)
-                    .sort((a, b) => a.titulo.localeCompare(b.titulo))
-                  if (opcoes.length === 0) return null
-                  return (
-                    <optgroup key={etapaPrecedente.valor} label={ETAPA_NOME[etapaPrecedente.valor]}>
-                      {opcoes.map((m) => (
-                        <option key={m.id} value={m.id}>{m.titulo}{m.localidade ? ` (${m.localidade})` : ''}</option>
-                      ))}
-                    </optgroup>
-                  )
-                })}
-              </select>
-              <small style={{ color: 'var(--texto-suave)' }}>
-                Escolhe se este material é a continuação de outra publicação de uma etapa anterior (ex: uma
-                transformação que usa uma matéria-prima já publicada) — isso permite mostrar a rota completa no mapa.
-              </small>
-            </label>
+            <SeletorOrigensMaterial opcoes={materiais} selecionados={origemIds} onChange={setOrigemIds} />
           )}
 
           <label>

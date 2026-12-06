@@ -61,6 +61,7 @@ export default function MapaRotasCadeiaCircularPage() {
   const [aLocalizar, setALocalizar] = useState(false)
   const [semLocalizacao, setSemLocalizacao] = useState(0)
   const [filtroEtapa, setFiltroEtapa] = useState('')
+  const [origensPorMaterial, setOrigensPorMaterial] = useState<Record<string, string[]>>({})
 
   useEffect(() => {
     async function carregar() {
@@ -80,6 +81,14 @@ export default function MapaRotasCadeiaCircularPage() {
           m.perfis = mapaPerfis.get(m.user_id)
         }
       }
+
+      // Todas as origens de cada material (a RLS já só devolve as visíveis).
+      const { data: ligacoes } = await supabase.from('materiais_circulares_origens').select('material_id, origem_id')
+      const porMaterial: Record<string, string[]> = {}
+      for (const l of (ligacoes || []) as { material_id: string; origem_id: string }[]) {
+        ;(porMaterial[l.material_id] ||= []).push(l.origem_id)
+      }
+      setOrigensPorMaterial(porMaterial)
 
       setMateriais(lista)
       setLoading(false)
@@ -169,8 +178,11 @@ export default function MapaRotasCadeiaCircularPage() {
 
         // Se este material continua uma publicação anterior, desenha uma
         // linha entre as duas — a "rota" que o material percorreu.
-        if (m.origem_id && posicaoPorId.has(m.origem_id)) {
-          const posOrigem = posicaoPorId.get(m.origem_id)!
+        // Publicações antigas só têm origem_id; as novas têm a lista completa.
+        const origensDoMaterial = origensPorMaterial[m.id] ?? (m.origem_id ? [m.origem_id] : [])
+        for (const origemId of origensDoMaterial) {
+          const posOrigem = posicaoPorId.get(origemId)
+          if (!posOrigem) continue
           const linha = L.polyline([posOrigem, pos], {
             color: cor,
             weight: 3,

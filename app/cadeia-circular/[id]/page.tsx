@@ -21,6 +21,7 @@ export default function MaterialCircularDetalhePage() {
   const NOMES_ETAPA_T: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const params = useParams<{ id: string }>()
   const [material, setMaterial] = useState<MaterialCircular | null>(null)
+  const [origens, setOrigens] = useState<{ id: string; titulo: string; etapa: string }[]>([])
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -51,6 +52,23 @@ export default function MaterialCircularDetalhePage() {
           .maybeSingle()
         const materialCompleto = { ...(data as unknown as MaterialCircular), perfis: perfil || undefined }
         setMaterial(materialCompleto)
+
+        // De que materiais vem (lista completa; publicações antigas só têm origem_id).
+        const { data: ligacoes } = await supabase
+          .from('materiais_circulares_origens')
+          .select('origem_id')
+          .eq('material_id', params.id)
+        let idsOrigem = (ligacoes || []).map((l: { origem_id: string }) => l.origem_id)
+        if (idsOrigem.length === 0 && materialCompleto.origem_id) idsOrigem = [materialCompleto.origem_id]
+        if (idsOrigem.length > 0) {
+          const { data: materiaisOrigem } = await supabase
+            .from('materiais_circulares')
+            .select('id, titulo, etapa')
+            .in('id', idsOrigem)
+          setOrigens((materiaisOrigem as { id: string; titulo: string; etapa: string }[]) || [])
+        } else {
+          setOrigens([])
+        }
         setMetodoPagamento(
           materialCompleto.eh_doacao ? 'doacao' : materialCompleto.aceita_dinheiro ? 'dinheiro' : 'boletos'
         )
@@ -165,6 +183,18 @@ export default function MaterialCircularDetalhePage() {
         {material.epoca_plantio && <p className="produto-quantidade">Época de plantio: {material.epoca_plantio}</p>}
         {material.localidade && <p className="produto-local">{t('rmd.localidade')}: {material.localidade}</p>}
         {material.descricao && <p>{material.descricao}</p>}
+        {origens.length > 0 && (
+          <div style={{ marginTop: '0.75rem' }}>
+            <p className="produto-quantidade" style={{ marginBottom: '0.25rem' }}><strong>{t('orig.vemDe')}:</strong></p>
+            <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
+              {origens.map((o) => (
+                <li key={o.id}>
+                  <a href={`/cadeia-circular/${o.id}`}>{o.titulo}</a> <small style={{ color: 'var(--texto-suave)' }}>({NOMES_ETAPA_T[o.etapa] || o.etapa})</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <p className="produto-local" style={{ marginTop: '1rem' }}>
           {t('rmd.publicadoPor')}: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || t('rmd.utilizador')}</a>

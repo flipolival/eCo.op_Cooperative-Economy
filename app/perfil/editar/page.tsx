@@ -245,22 +245,32 @@ function EditarPerfilConteudo() {
     // insert porque pode já existir uma linha de uma passagem anterior
     // por produtor/prestador.
     if (tipo === 'produtor') {
-      const { error: erroProdutor } = await supabase.from('produtores').upsert(
-        {
-          user_id: userId,
-          nome: nomeExibicao.trim(),
-          nome_negocio: nomeNegocio.trim() || null,
-          localidade: localidade.trim() || null,
-          regiao: regiao.length >= 3 ? regiao : regiaoInicial,
-          telefone: telefone.trim() || null,
-          foto_url: novoFotoUrl,
-          // Por agora a mensalidade ainda não existe (fase de teste), por
-          // isso fica aprovado/visível desde logo — no futuro, a aprovação
-          // passa a ficar condicionada à confirmação do pagamento.
-          aprovado: true,
-        },
-        { onConflict: 'user_id' }
-      )
+      const camposEditaveis = {
+        nome: nomeExibicao.trim(),
+        nome_negocio: nomeNegocio.trim() || null,
+        localidade: localidade.trim() || null,
+        regiao: regiao.length >= 3 ? regiao : regiaoInicial,
+        telefone: telefone.trim() || null,
+        foto_url: novoFotoUrl,
+      }
+
+      // Já é produtor: atualiza só os campos editáveis. Enviar user_id ou
+      // aprovado (campos protegidos por trigger) faz o pedido falhar com
+      // "Não tens permissão para alterar este campo do produtor".
+      // Se ainda não tem linha (acabou de passar a produtor), cria-a.
+      const { error: erroProdutor } = produtorId
+        ? await supabase.from('produtores').update(camposEditaveis).eq('id', produtorId)
+        : await supabase.from('produtores').upsert(
+            {
+              user_id: userId,
+              ...camposEditaveis,
+              // Por agora a mensalidade ainda não existe (fase de teste), por
+              // isso fica aprovado/visível desde logo — no futuro, a aprovação
+              // passa a ficar condicionada à confirmação do pagamento.
+              aprovado: true,
+            },
+            { onConflict: 'user_id' }
+          )
 
       if (erroProdutor) {
         setErro(erroProdutor.message)

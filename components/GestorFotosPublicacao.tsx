@@ -1,22 +1,30 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
+import PesquisaImagensWeb from '@/components/PesquisaImagensWeb'
 /**
  * Gere as fotos de uma publicação (serviço, item da Biblioteca de
  * Coisas, ou material do Roteiro): mostra as já guardadas (com botão
  * para remover) e permite escolher novas fotos para adicionar. É
  * controlado pelo componente pai — este só emite as alterações.
+ *
+ * Com `pesquisaWeb`, mostra também um botão para procurar imagens na web
+ * (começando por `termoPesquisa`, por exemplo o título do anúncio).
  */
 export default function GestorFotosPublicacao({
   fotosExistentes,
   onRemoverExistente,
   ficheirosNovos,
   onChangeFicheirosNovos,
+  pesquisaWeb = false,
+  termoPesquisa = '',
 }: {
   fotosExistentes: string[]
   onRemoverExistente: (url: string) => void
   ficheirosNovos: File[]
   onChangeFicheirosNovos: (ficheiros: File[]) => void
+  pesquisaWeb?: boolean
+  termoPesquisa?: string
 }) {
   const { t } = useLocale()
   function handleSelecionar(e: React.ChangeEvent<HTMLInputElement>) {
@@ -92,6 +100,12 @@ export default function GestorFotosPublicacao({
         </div>
       )}
       <input type="file" accept="image/*" multiple onChange={handleSelecionar} />
+      {pesquisaWeb && (
+        <PesquisaImagensWeb
+          termoInicial={termoPesquisa}
+          onEscolher={(ficheiro) => onChangeFicheirosNovos([...ficheirosNovos, ficheiro])}
+        />
+      )}
     </div>
   )
 }

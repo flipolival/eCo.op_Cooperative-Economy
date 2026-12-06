@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { removerFicheirosPorUrl, lerUrlsDeFotos } from '@/lib/storageFicheiros'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import SeletorOrigensMaterial from '@/components/SeletorOrigensMaterial'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
@@ -46,7 +47,7 @@ export default function EditarMaterialPage() {
   const [epocaPlantio, setEpocaPlantio] = useState('')
   const [localidade, setLocalidade] = useState('')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
-  const [origemId, setOrigemId] = useState('')
+  const [origemIds, setOrigemIds] = useState<string[]>([])
   const [fotosExistentes, setFotosExistentes] = useState<string[]>([])
   const [fotosNovas, setFotosNovas] = useState<File[]>([])
   const [ativo, setAtivo] = useState(true)
@@ -90,7 +91,13 @@ export default function EditarMaterialPage() {
       setEpocaPlantio(material.epoca_plantio || '')
       setLocalidade(material.localidade || '')
       setRegiao((material.regiao as PontoMapa[]) || [])
-      setOrigemId(material.origem_id || '')
+      // Lista completa de origens; para publicações antigas, usa a origem única de origem_id.
+      const { data: ligacoes } = await supabase
+        .from('materiais_circulares_origens')
+        .select('origem_id')
+        .eq('material_id', params.id)
+      const idsLigados = (ligacoes || []).map((l: { origem_id: string }) => l.origem_id)
+      setOrigemIds(idsLigados.length > 0 ? idsLigados : material.origem_id ? [material.origem_id] : [])
       setFotosExistentes(material.fotos_urls?.length ? material.fotos_urls : (material.foto_url ? [material.foto_url] : []))
       setAtivo(material.ativo)
 
@@ -167,7 +174,7 @@ export default function EditarMaterialPage() {
         descricao: descricao.trim() || null,
         localidade: localidade.trim() || null,
         regiao: regiao.length >= 3 ? regiao : null,
-        origem_id: origemId || null,
+        origem_id: origemIds[0] || null,
         variedade: categoria === 'Sementes' ? variedade.trim() || null : null,
         epoca_plantio: categoria === 'Sementes' ? epocaPlantio.trim() || null : null,
         foto_url: fotosFinais[0] || null,
@@ -178,6 +185,21 @@ export default function EditarMaterialPage() {
 
     if (error) {
       setErro(t('erro.guardar') + ' ' + error.message)
+      setAGuardar(false)
+      return
+    }
+
+    // Substitui a lista de origens pela escolhida (apaga e volta a criar).
+    const { error: erroApagar } = await supabase.from('materiais_circulares_origens').delete().eq('material_id', params.id)
+    const { error: erroOrigens } = erroApagar
+      ? { error: erroApagar }
+      : origemIds.length > 0
+      ? await supabase
+          .from('materiais_circulares_origens')
+          .insert(origemIds.map((origem) => ({ material_id: params.id, origem_id: origem })))
+      : { error: null }
+    if (erroOrigens) {
+      setErro(t('orig.erroGuardar') + ' ' + erroOrigens.message)
       setAGuardar(false)
       return
     }
@@ -310,28 +332,11 @@ export default function EditarMaterialPage() {
           </label>
         </div>
 
-        <label>
-          {t('rmp.vemDe')}
-          <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
-            <option value="">{t('rmp.naoContinua')}</option>
-            {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
-              const opcoes = todosMateriais
-                .filter((m) => m.etapa === etapaPrecedente.valor && m.id !== params.id)
-                .sort((a, b) => a.titulo.localeCompare(b.titulo))
-              if (opcoes.length === 0) return null
-              return (
-                <optgroup key={etapaPrecedente.valor} label={etapaPrecedente.nome}>
-                  {opcoes.map((m) => (
-                    <option key={m.id} value={m.id}>{m.titulo}{m.localidade ? ` (${m.localidade})` : ''}</option>
-                  ))}
-                </optgroup>
-              )
-            })}
-          </select>
-          <small style={{ color: 'var(--texto-suave)' }}>
-            {t('rmp.escolheOrigem')}
-          </small>
-        </label>
+        <SeletorOrigensMaterial
+          opcoes={todosMateriais.filter((m) => m.id !== params.id)}
+          selecionados={origemIds}
+          onChange={setOrigemIds}
+        />
 
         <label>
           {t('rmp.localizacaoObrigatoria')}
