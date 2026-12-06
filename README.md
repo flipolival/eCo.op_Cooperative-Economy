@@ -1,4 +1,4 @@
-# eCo.op 2.0
+ 2.0
 
 Plataforma de economia local e cooperativa: produtores, cooperativas e comunidades
 trocam produtos, serviços, tempo e conhecimento, sem intermediários. A eCo.op
