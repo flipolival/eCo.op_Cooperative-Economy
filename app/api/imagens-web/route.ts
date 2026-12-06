@@ -2,79 +2,62 @@ import { NextRequest, NextResponse } from 'next/server'
 import { exigirUtilizador } from '@/lib/sessao'
 import { dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 import { lerEnv } from '@/lib/env'
-import { limparTermoImagens, urlImagemWebPermitida, type ImagemWeb } from '@/lib/imagensWeb'
+import { erroServidor } from '@/lib/erroServidor'
 
-const POR_PAGINA = 18
-
-type FotoPexels = {
-  id?: number
-  url?: string
-  photographer?: string
-  photographer_url?: string
-  alt?: string
-  src?: { medium?: string; large?: string }
+type HitPixabay = {
+  id: number
+  previewURL: string
+  webformatURL: string
+  user: string
+  pageURL: string
+  tags: string
 }
 
-/**
- * Pesquisa imagens no Pexels (licença que permite uso comercial, sem
- * atribuição obrigatória) para quem está a criar uma publicação.
- *
- * Exige sessão e limita os pedidos por pessoa (falha fechado: a chave da API
- * tem um limite horário partilhado por toda a app). Precisa de PEXELS_API_KEY.
- */
+// GET /api/imagens-web?q=tomates
+// Procura fotos no Pixabay (licença que permite uso comercial, sem atribuição
+// obrigatória). A chave fica só no servidor. Exige sessão e limita os pedidos
+// por pessoa. Os resultados ficam em cache 24 h, como os termos da API pedem.
 export async function GET(request: NextRequest) {
-  const sessao = await exigirUtilizador()
-  if (sessao.erro) return sessao.erro
-  const { user, servico } = sessao
+  const auth = await exigirUtilizador()
+  if ('erro' in auth) return auth.erro
 
-  const termo = limparTermoImagens(request.nextUrl.searchParams.get('q'))
-  if (!termo) return NextResponse.json({ error: 'Escreve pelo menos 2 letras para pesquisar.' }, { status: 400 })
-  const pagina = Math.min(Math.max(parseInt(request.nextUrl.searchParams.get('pagina') || '1', 10) || 1, 1), 10)
-
-  const chave = lerEnv('PEXELS_API_KEY')
+  const chave = lerEnv('PIXABAY_API_KEY')
   if (!chave) {
     return NextResponse.json({ error: 'A pesquisa de imagens ainda não está disponível.' }, { status: 503 })
   }
 
-  if (!(await dentroDoLimite(servico, `imgweb:u:${user.id}`, 30, 3600, { falharFechado: true }))) return respostaLimite()
-  if (!(await dentroDoLimite(servico, `imgweb-dia:u:${user.id}`, 150, 86400, { falharFechado: true }))) return respostaLimite()
+  const termo = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 100)
+  if (!termo) return NextResponse.json({ imagens: [] })
 
-  const destino = new URL('https://api.pexels.com/v1/search')
-  destino.searchParams.set('query', termo)
-  destino.searchParams.set('per_page', String(POR_PAGINA))
-  destino.searchParams.set('page', String(pagina))
-  destino.searchParams.set('locale', 'pt-PT')
+  if (!(await dentroDoLimite(auth.servico, `imagens-web:user:${auth.user.id}`, 60, 3600, { falharFechado: true }))) {
+    return respostaLimite()
+  }
 
-  let resposta: Response
+  const url = new URL('https://pixabay.com/api/')
+  url.searchParams.set('key', chave)
+  url.searchParams.set('q', termo)
+  url.searchParams.set('image_type', 'photo')
+  url.searchParams.set('safesearch', 'true')
+  url.searchParams.set('per_page', '18')
+
   try {
-    resposta = await fetch(destino, { headers: { Authorization: chave }, signal: AbortSignal.timeout(8000), cache: 'no-store' })
-  } catch {
-    return NextResponse.json({ error: 'Não foi possível pesquisar imagens agora. Tenta outra vez.' }, { status: 502 })
+    const resposta = await fetch(url, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(8000) })
+    if (!resposta.ok) {
+      return erroServidor('imagens-web', `Pixabay respondeu ${resposta.status}`, 'Não foi possível pesquisar imagens agora.', 502)
+    }
+    const dados = (await resposta.json()) as { hits?: HitPixabay[] }
+    const imagens = (dados.hits || [])
+      .filter((h) => h.previewURL && h.webformatURL)
+      .map((h) => ({
+        id: h.id,
+        miniatura: h.previewURL,
+        url: h.webformatURL,
+        autor: h.user,
+        pagina: h.pageURL,
+        descricao: h.tags,
+      }))
+    return NextResponse.json({ imagens })
+  } catch (e) {
+    return erroServidor('imagens-web', e, 'Não foi possível pesquisar imagens agora.', 502)
   }
-  if (!resposta.ok) {
-    console.error('[imagens-web] Pexels respondeu', resposta.status)
-    return NextResponse.json({ error: 'Não foi possível pesquisar imagens agora. Tenta outra vez.' }, { status: 502 })
-  }
-
-  const corpo = (await resposta.json().catch(() => null)) as { photos?: FotoPexels[]; next_page?: string } | null
-  const imagens: ImagemWeb[] = []
-  for (const foto of corpo?.photos ?? []) {
-    const miniatura = urlImagemWebPermitida(foto.src?.medium)
-    const grande = urlImagemWebPermitida(foto.src?.large)
-    if (!foto.id || !miniatura || !grande) continue
-    imagens.push({
-      id: String(foto.id),
-      miniatura: miniatura.toString(),
-      url: grande.toString(),
-      autor: String(foto.photographer || '').slice(0, 100),
-      autorUrl: typeof foto.photographer_url === 'string' && foto.photographer_url.startsWith('https://www.pexels.com/') ? foto.photographer_url : '',
-      paginaUrl: typeof foto.url === 'string' && foto.url.startsWith('https://www.pexels.com/') ? foto.url : '',
-      descricao: String(foto.alt || '').slice(0, 200),
-    })
-  }
-
-  return NextResponse.json(
-    { imagens, haMais: !!corpo?.next_page },
-    { headers: { 'Cache-Control': 'private, no-store' } }
-  )
 }

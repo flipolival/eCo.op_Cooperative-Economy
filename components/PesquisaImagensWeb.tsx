@@ -2,173 +2,141 @@
 
 import { useState } from 'react'
 import { useLocale } from '@/lib/i18n'
-import type { ImagemWeb } from '@/lib/imagensWeb'
+
+type Imagem = { id: number; miniatura: string; url: string; autor: string; pagina: string; descricao: string }
+
+const EXTENSOES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }
 
 /**
- * Painel para procurar imagens na web (Pexels, via /api/imagens-web) e
- * juntá-las às fotos de uma publicação. A imagem escolhida é descarregada
- * pelo servidor e entregue como File, por isso segue o mesmo caminho de envio
- * (e as mesmas validações) de uma foto carregada do telemóvel.
+ * Painel para procurar fotos no Pixabay e juntá-las às fotos do anúncio.
+ * A imagem escolhida é descarregada pelo nosso servidor e entra como um File
+ * normal, por isso o envio é igual ao de qualquer outra foto.
  */
 export default function PesquisaImagensWeb({
-  termoInicial = '',
+  termoInicial,
   onEscolher,
 }: {
-  termoInicial?: string
+  termoInicial: string
   onEscolher: (ficheiro: File) => void
 }) {
   const { t } = useLocale()
   const [aberto, setAberto] = useState(false)
   const [termo, setTermo] = useState('')
-  const [termoPesquisado, setTermoPesquisado] = useState('')
-  const [imagens, setImagens] = useState<ImagemWeb[]>([])
-  const [pagina, setPagina] = useState(1)
-  const [haMais, setHaMais] = useState(false)
-  const [aPesquisar, setAPesquisar] = useState(false)
-  const [jaPesquisou, setJaPesquisou] = useState(false)
-  const [aAdicionar, setAAdicionar] = useState<string | null>(null)
-  const [adicionadas, setAdicionadas] = useState<string[]>([])
+  const [imagens, setImagens] = useState<Imagem[] | null>(null)
+  const [aProcurar, setAProcurar] = useState(false)
+  const [aDescarregar, setADescarregar] = useState<number | null>(null)
   const [erro, setErro] = useState('')
 
-  function abrir() {
-    setAberto(true)
-    // Sugere o título do anúncio como ponto de partida (só na primeira vez).
-    if (!termo && termoInicial.trim()) setTermo(termoInicial.trim())
-  }
-
-  async function pesquisar(novoTermo: string, novaPagina: number) {
-    const limpo = novoTermo.replace(/\s+/g, ' ').trim()
-    if (limpo.length < 2) return
-    setAPesquisar(true)
+  async function procurar(q: string) {
+    const limpo = q.trim()
+    if (!limpo) return
+    setAProcurar(true)
     setErro('')
     try {
-      const resposta = await fetch(`/api/imagens-web?q=${encodeURIComponent(limpo)}&pagina=${novaPagina}`)
-      const dados = await resposta.json().catch(() => ({}))
-      if (!resposta.ok) {
-        setErro(dados.error || t('imgweb.erroPesquisa'))
-        return
+      const r = await fetch(`/api/imagens-web?q=${encodeURIComponent(limpo)}`)
+      const dados = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        setImagens(null)
+        setErro(dados.error || t('imgweb.erro'))
+      } else {
+        setImagens(dados.imagens || [])
       }
-      const novas: ImagemWeb[] = dados.imagens || []
-      setImagens((atuais) => (novaPagina === 1 ? novas : [...atuais, ...novas.filter((n) => !atuais.some((a) => a.id === n.id))]))
-      setPagina(novaPagina)
-      setHaMais(!!dados.haMais)
-      setTermoPesquisado(limpo)
-      setJaPesquisou(true)
     } catch {
-      setErro(t('imgweb.erroPesquisa'))
+      setImagens(null)
+      setErro(t('imgweb.erro'))
     } finally {
-      setAPesquisar(false)
+      setAProcurar(false)
     }
   }
 
-  async function adicionar(imagem: ImagemWeb) {
-    if (aAdicionar) return
-    setAAdicionar(imagem.id)
+  function abrir() {
+    const inicial = termoInicial.trim()
+    setAberto(true)
+    if (!termo && inicial) {
+      setTermo(inicial)
+      void procurar(inicial)
+    }
+  }
+
+  async function escolher(img: Imagem) {
+    setADescarregar(img.id)
     setErro('')
     try {
-      const resposta = await fetch(`/api/imagens-web/descarregar?url=${encodeURIComponent(imagem.url)}`)
-      if (!resposta.ok) {
-        const dados = await resposta.json().catch(() => ({}))
-        setErro(dados.error || t('imgweb.erroAdicionar'))
+      const r = await fetch(`/api/imagens-web/descarregar?url=${encodeURIComponent(img.url)}`)
+      if (!r.ok) {
+        const dados = await r.json().catch(() => ({}))
+        setErro(dados.error || t('imgweb.erroDescarregar'))
         return
       }
-      const blob = await resposta.blob()
-      const extensao = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg'
-      onEscolher(new File([blob], `pexels-${imagem.id}.${extensao}`, { type: blob.type }))
-      setAdicionadas((atuais) => [...atuais, imagem.id])
+      const blob = await r.blob()
+      const ext = EXTENSOES[blob.type] || 'jpg'
+      onEscolher(new File([blob], `pixabay-${img.id}.${ext}`, { type: blob.type }))
     } catch {
-      setErro(t('imgweb.erroAdicionar'))
+      setErro(t('imgweb.erroDescarregar'))
     } finally {
-      setAAdicionar(null)
+      setADescarregar(null)
     }
   }
 
   if (!aberto) {
     return (
       <button type="button" className="btn btn-secondary" style={{ marginTop: '0.6rem' }} onClick={abrir}>
-        🔎 {t('imgweb.procurar')}
+        🔎 {t('imgweb.botao')}
       </button>
     )
   }
 
   return (
-    <div
-      // Este painel fica dentro de um <label> nas páginas de publicação: sem isto, um clique
-      // em texto ou espaço vazio ativaria o campo de ficheiro (abrindo o seletor de ficheiros).
-      onClick={(e) => {
-        if (!(e.target as HTMLElement).closest('a')) e.preventDefault()
-      }}
-      style={{ marginTop: '0.75rem', border: '1px solid var(--borda)', borderRadius: '6px', padding: '0.75rem', fontWeight: 'normal' }}
-    >
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
+    <div style={{ marginTop: '0.8rem', padding: '0.8rem', border: '1px solid var(--creme-escuro)', borderRadius: 'var(--radius-sm)' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.6rem' }}>
         <input
-          type="search"
           value={termo}
           placeholder={t('imgweb.placeholder')}
-          maxLength={80}
+          maxLength={100}
           onChange={(e) => setTermo(e.target.value)}
           onKeyDown={(e) => {
-            // Enter dentro do formulário da publicação submetê-lo-ia: pesquisa em vez disso.
             if (e.key === 'Enter') {
               e.preventDefault()
-              pesquisar(termo, 1)
+              void procurar(termo)
             }
           }}
           style={{ flex: 1 }}
         />
-        <button type="button" className="btn btn-primary" disabled={aPesquisar || termo.trim().length < 2} onClick={() => pesquisar(termo, 1)}>
-          {aPesquisar && pagina === 1 ? t('imgweb.aPesquisar') : t('imgweb.pesquisar')}
+        <button type="button" className="btn btn-primary" disabled={aProcurar || !termo.trim()} onClick={() => procurar(termo)}>
+          {aProcurar ? t('imgweb.aProcurar') : t('imgweb.procurar')}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={() => setAberto(false)} aria-label={t('imgweb.fechar')}>
+          ×
         </button>
       </div>
 
-      {erro && <p className="form-mensagem form-mensagem--erro" style={{ marginTop: '0.5rem' }}>{erro}</p>}
+      {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+      {imagens && imagens.length === 0 && !erro && <p className="form-mensagem">{t('imgweb.semResultados')}</p>}
 
-      {jaPesquisou && imagens.length === 0 && !erro && (
-        <p style={{ color: 'var(--texto-suave)', marginTop: '0.5rem' }}>{t('imgweb.semResultados')}</p>
-      )}
-
-      {imagens.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(92px, 1fr))', gap: '0.5rem', marginTop: '0.6rem' }}>
-          {imagens.map((imagem) => {
-            const escolhida = adicionadas.includes(imagem.id)
-            const aTratar = aAdicionar === imagem.id
-            return (
-              <button
-                key={imagem.id}
-                type="button"
-                disabled={!!aAdicionar}
-                onClick={() => adicionar(imagem)}
-                aria-label={`${t('imgweb.adicionar')}${imagem.descricao ? `: ${imagem.descricao}` : ''}`}
-                title={imagem.autor ? `${t('imgweb.fotoDe')} ${imagem.autor}` : undefined}
-                style={{ position: 'relative', padding: 0, border: 'none', background: 'none', cursor: aAdicionar ? 'wait' : 'pointer', opacity: aTratar ? 0.5 : 1 }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- miniatura remota do Pexels, host não configurado no next/image */}
-                <img src={imagem.miniatura} alt={imagem.descricao} loading="lazy" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 'var(--radius-sm)', display: 'block' }} />
-                {escolhida && (
-                  <span style={{ position: 'absolute', left: 4, bottom: 4, background: 'var(--verde-oliva)', color: '#fff', borderRadius: '4px', fontSize: '0.7rem', padding: '0 0.3rem' }}>
-                    ✓ {t('imgweb.adicionada')}
-                  </span>
-                )}
-              </button>
-            )
-          })}
+      {imagens && imagens.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          {imagens.map((img) => (
+            <button
+              key={img.id}
+              type="button"
+              onClick={() => escolher(img)}
+              disabled={aDescarregar !== null}
+              title={`${img.descricao} — ${img.autor}`}
+              style={{ padding: 0, border: 'none', background: 'none', cursor: 'pointer', opacity: aDescarregar === img.id ? 0.5 : 1 }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura remota temporária, host não configurado para next/image */}
+              <img src={img.miniatura} alt={img.descricao} style={{ width: 90, height: 90, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+            </button>
+          ))}
         </div>
       )}
 
-      {haMais && (
-        <button type="button" className="btn btn-secondary" style={{ marginTop: '0.6rem' }} disabled={aPesquisar} onClick={() => pesquisar(termoPesquisado, pagina + 1)}>
-          {aPesquisar ? t('imgweb.aPesquisar') : t('imgweb.maisResultados')}
-        </button>
-      )}
-
-      <p style={{ color: 'var(--texto-suave)', fontSize: '0.85rem', margin: '0.6rem 0 0.3rem' }}>{t('imgweb.aviso')}</p>
-      <p style={{ color: 'var(--texto-suave)', fontSize: '0.8rem', margin: 0 }}>
-        {t('imgweb.creditos')}{' '}
-        <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a>
+      <p style={{ fontSize: '0.8rem', marginTop: '0.6rem' }}>
+        {t('imgweb.aviso')}{' '}
+        <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer">
+          Pixabay
+        </a>
       </p>
-      <button type="button" className="btn btn-secondary" style={{ marginTop: '0.6rem' }} onClick={() => setAberto(false)}>
-        {t('imgweb.fechar')}
-      </button>
     </div>
   )
 }

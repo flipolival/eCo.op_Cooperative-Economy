@@ -1,50 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirUtilizador } from '@/lib/sessao'
 import { dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
-import { MAX_BYTES_IMAGEM_WEB, TIPOS_IMAGEM_WEB, urlImagemWebPermitida } from '@/lib/imagensWeb'
+import { erroServidor } from '@/lib/erroServidor'
 
-/**
- * Devolve os bytes de uma imagem escolhida na pesquisa, para o browser a
- * transformar num File e a enviar para o storage da app. Só aceita URLs do
- * servidor de imagens do Pexels, sem seguir redireções, e só tipos de imagem
- * que o bucket aceita, até ao tamanho máximo do bucket.
- */
+const MAX_BYTES = 10 * 1024 * 1024
+const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+
+// GET /api/imagens-web/descarregar?url=https://cdn.pixabay.com/...
+// Descarrega a imagem escolhida e devolve-a ao browser, que a trata como uma
+// foto normal (o Pixabay não permite usar as imagens diretamente nos
+// anúncios, têm de ser guardadas no nosso armazenamento). Só aceita o
+// servidor de imagens do Pixabay e não segue redirecionamentos (evita SSRF).
 export async function GET(request: NextRequest) {
-  const sessao = await exigirUtilizador()
-  if (sessao.erro) return sessao.erro
-  const { user, servico } = sessao
+  const auth = await exigirUtilizador()
+  if ('erro' in auth) return auth.erro
 
-  const alvo = urlImagemWebPermitida(request.nextUrl.searchParams.get('url'))
-  if (!alvo) return NextResponse.json({ error: 'Imagem inválida.' }, { status: 400 })
-
-  if (!(await dentroDoLimite(servico, `imgweb-dl:u:${user.id}`, 40, 3600, { falharFechado: true }))) return respostaLimite()
-
-  let resposta: Response
+  let alvo: URL
   try {
-    resposta = await fetch(alvo, { redirect: 'error', signal: AbortSignal.timeout(10000), cache: 'no-store' })
+    alvo = new URL(new URL(request.url).searchParams.get('url') || '')
   } catch {
-    return NextResponse.json({ error: 'Não foi possível obter a imagem.' }, { status: 502 })
+    return NextResponse.json({ error: 'Endereço inválido.' }, { status: 400 })
   }
-  if (!resposta.ok) return NextResponse.json({ error: 'Não foi possível obter a imagem.' }, { status: 502 })
-
-  const tipo = (resposta.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
-  if (!(TIPOS_IMAGEM_WEB as readonly string[]).includes(tipo)) {
-    return NextResponse.json({ error: 'Tipo de imagem não suportado.' }, { status: 415 })
-  }
-  const declarado = Number(resposta.headers.get('content-length') || 0)
-  if (declarado > MAX_BYTES_IMAGEM_WEB) return NextResponse.json({ error: 'A imagem é demasiado grande.' }, { status: 413 })
-
-  const bytes = await resposta.arrayBuffer()
-  if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES_IMAGEM_WEB) {
-    return NextResponse.json({ error: 'A imagem é demasiado grande.' }, { status: 413 })
+  if (alvo.protocol !== 'https:' || alvo.hostname !== 'cdn.pixabay.com' || alvo.port || alvo.username || alvo.password) {
+    return NextResponse.json({ error: 'Só se aceitam imagens do Pixabay.' }, { status: 400 })
   }
 
-  return new NextResponse(bytes, {
-    headers: {
-      'Content-Type': tipo,
-      'Content-Length': String(bytes.byteLength),
-      'Cache-Control': 'private, max-age=3600',
-      'X-Content-Type-Options': 'nosniff',
-    },
-  })
+  if (!(await dentroDoLimite(auth.servico, `imagens-web-dl:user:${auth.user.id}`, 120, 3600, { falharFechado: true }))) {
+    return respostaLimite()
+  }
+
+  try {
+    const resposta = await fetch(alvo, { redirect: 'error', signal: AbortSignal.timeout(10000) })
+    if (!resposta.ok) {
+      return erroServidor('imagens-web-dl', `Pixabay respondeu ${resposta.status}`, 'Não foi possível obter a imagem.', 502)
+    }
+    const tipo = (resposta.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (!TIPOS.includes(tipo)) {
+      return NextResponse.json({ error: 'Tipo de imagem não suportado.' }, { status: 415 })
+    }
+    const declarado = Number(resposta.headers.get('content-length') || 0)
+    if (declarado > MAX_BYTES) {
+      return NextResponse.json({ error: 'A imagem é demasiado grande.' }, { status: 413 })
+    }
+    const bytes = await resposta.arrayBuffer()
+    if (bytes.byteLength > MAX_BYTES) {
+      return NextResponse.json({ error: 'A imagem é demasiado grande.' }, { status: 413 })
+    }
+    return new NextResponse(bytes, {
+      headers: { 'Content-Type': tipo, 'Cache-Control': 'private, no-store' },
+    })
+  } catch (e) {
+    return erroServidor('imagens-web-dl', e, 'Não foi possível obter a imagem.', 502)
+  }
 }

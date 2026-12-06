@@ -551,8 +551,7 @@ export default function NovoProdutoPage() {
             onRemoverExistente={() => {}}
             ficheirosNovos={fotos}
             onChangeFicheirosNovos={setFotos}
-            pesquisaWeb
-            termoPesquisa={titulo}
+            pesquisaWeb={{ termoInicial: titulo }}
           />
         </label>
 
