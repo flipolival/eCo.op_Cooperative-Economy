@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
   const pessoa = escaparHtml(perfil?.nome_exibicao || 'Alguém')
   const nomeCoop = escaparHtml(cooperativa.nome)
   const botao = (href: string, texto: string) =>
-    `<p><a href="${href}" style="background: #662d91; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">${texto}</a></p>`
+    `<p><a href="${href}" style="background: #702963; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">${texto}</a></p>`
 
   const html = paraAdmin
     ? `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">

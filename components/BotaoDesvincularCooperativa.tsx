@@ -47,7 +47,7 @@ export default function BotaoDesvincularCooperativa({ cooperativaId }: Props) {
         className="btn btn-secondary"
         onClick={desvincular}
         disabled={aProcessar}
-        style={{ width: '100%', background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+        style={{ width: '100%', background: '#fff', borderColor: 'var(--cor-botao)', color: 'var(--cor-botao)' }}
       >
         {aProcessar ? t('coopsair.aProcessar') : t('coopsair.botao')}
       </button>

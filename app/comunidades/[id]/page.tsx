@@ -186,7 +186,7 @@ export default function PerfilComunidadePage() {
         <button
           type="button"
           className="btn btn-secondary"
-          style={{ color: '#662d91', borderColor: 'var(--cor-logo)', flex: '1 1 100%' }}
+          style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)', flex: '1 1 100%' }}
           onClick={sair}
         >
           {t('comu.sair')}
@@ -242,7 +242,7 @@ export default function PerfilComunidadePage() {
                     <button
                       type="button"
                       className="btn btn-secondary btn-mini"
-                      style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }}
+                      style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }}
                       onClick={() => removerMembro(m)}
                     >
                       {t('comuadm.remover')}

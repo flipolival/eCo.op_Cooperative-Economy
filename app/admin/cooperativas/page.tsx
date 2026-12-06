@@ -217,7 +217,7 @@ export default function AdminCooperativasPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }}
+                  style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }}
                   onClick={() => processar(p.user_id, 'rejeitar', p.cooperativa_nome)}
                   disabled={aProcessar === `${p.user_id}|${p.cooperativa_nome}`}
                 >

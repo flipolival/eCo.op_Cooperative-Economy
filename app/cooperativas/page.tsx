@@ -287,7 +287,7 @@ export default function DiretorioCooperativasPage() {
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }}
+                    style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }}
                     onClick={() => eliminar(c)}
                     disabled={aProcessar !== null}
                   >

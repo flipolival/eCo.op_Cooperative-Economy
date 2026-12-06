@@ -282,7 +282,7 @@ export default function TopicoPage() {
           {souAutorDoTopico && (
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
               <button className="btn btn-secondary" onClick={() => setAEditarTopico(true)}>{t('forum.editarTopico')}</button>
-              <button className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: '#662d91' }} onClick={handleEliminarTopico}>
+              <button className="btn btn-secondary" style={{ borderColor: 'var(--cor-botao)', color: 'var(--cor-botao)' }} onClick={handleEliminarTopico}>
                 {t('forum.eliminarTopico')}
               </button>
             </div>
@@ -335,7 +335,7 @@ export default function TopicoPage() {
                       </button>
                       <button
                         className="btn btn-secondary"
-                        style={{ borderColor: 'var(--cor-logo)', color: '#662d91' }}
+                        style={{ borderColor: 'var(--cor-botao)', color: 'var(--cor-botao)' }}
                         onClick={() => handleEliminarResposta(resposta.id)}
                       >
                         {t('forum.eliminar')}

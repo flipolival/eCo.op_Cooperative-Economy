@@ -249,7 +249,7 @@ export default function EncomendasProdutorPage() {
                     {t('encp.marcarEntregue')}
                   </button>
                 )}
-                <button className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
+                <button className="btn btn-secondary" style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
                   {t('encp.cancelar')}
                 </button>
               </div>

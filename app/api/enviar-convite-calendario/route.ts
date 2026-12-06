@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
       <p>
         <a href="${escaparHtml(linkGoogle)}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-right: 0.5rem;">Adicionar ao Google Calendar</a>
-        ${linkNextcloud ? `<a href="${escaparHtml(linkNextcloud)}" style="background: #662d91; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar a outro calendário</a>` : ''}
+        ${linkNextcloud ? `<a href="${escaparHtml(linkNextcloud)}" style="background: #702963; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar a outro calendário</a>` : ''}
       </p>
       <p style="font-size: 0.85rem; color: #5a5346;">
         Abre o ficheiro .ics com o teu calendário preferido para adicionares o evento.

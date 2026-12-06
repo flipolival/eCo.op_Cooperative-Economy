@@ -241,7 +241,7 @@ export default function ProjetoJeiraDetalhePage() {
                       <button type="button" className="btn btn-primary" onClick={() => responderCandidatura(c.id, 'aceite')}>
                         {t('jeira.aceitar')}
                       </button>
-                      <button type="button" className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
+                      <button type="button" className="btn btn-secondary" style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
                         {t('jeira.recusar')}
                       </button>
                     </div>

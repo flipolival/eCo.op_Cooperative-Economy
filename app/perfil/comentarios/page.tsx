@@ -242,7 +242,7 @@ export default function ComentariosPage() {
                         <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => iniciarEdicao(c.id, c.comentario)}>
                           {t('com.editar')}
                         </button>
-                        <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarClientes(c.id)}>
+                        <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={() => eliminarClientes(c.id)}>
                           {t('com.eliminar')}
                         </button>
                       </div>
@@ -285,7 +285,7 @@ export default function ComentariosPage() {
                       <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => iniciarEdicao(c.id, c.comentario)}>
                         {t('com.editar')}
                       </button>
-                      <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarProdutores(c.id)}>
+                      <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={() => eliminarProdutores(c.id)}>
                         {t('com.eliminar')}
                       </button>
                     </div>

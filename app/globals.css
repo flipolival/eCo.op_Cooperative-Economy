@@ -3,6 +3,8 @@
   --verde-escuro: #2b3018;
   --terra: #662d91;
   --cor-logo: #662d91; /* roxo do logo */
+  --cor-botao: #702963; /* Byzantium: botões */
+  --cor-botao-hover: #5a2150;
   --terra-suave: rgba(77, 95, 79, 0.16);
   --vermelho-terra: rgba(193, 99, 59, 0.16);
   --creme: rgba(77, 95, 79, 0.1);
@@ -358,10 +360,10 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   cursor: pointer;
   transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
-.btn-primary { background: var(--cor-logo); color: white; }
-.btn-primary:hover { background: #502371; }
-.btn-logo { background: var(--cor-logo); color: white; }
-.btn-logo:hover { background: #502371; }
+.btn-primary { background: var(--cor-botao); color: white; }
+.btn-primary:hover { background: var(--cor-botao-hover); }
+.btn-logo { background: var(--cor-botao); color: white; }
+.btn-logo:hover { background: var(--cor-botao-hover); }
 .btn-secondary { background: transparent; border-color: var(--verde-oliva); color: var(--verde-oliva); }
 .btn-secondary:hover { background: var(--creme-escuro); }
 .btn-branco { background: white; border-color: var(--verde-oliva); color: var(--verde-oliva); }

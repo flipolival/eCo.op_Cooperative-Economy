@@ -141,7 +141,7 @@ export default function TrocasBoletosPage() {
             {troca.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('jeira.aceitar')}</button>
-                <button className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('jeira.recusar')}</button>
+                <button className="btn btn-secondary" style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('jeira.recusar')}</button>
               </div>
             )}
             {troca.estado === 'aceite' && (
@@ -177,7 +177,7 @@ export default function TrocasBoletosPage() {
                     {t('bst.confirmarRecebi')}
                   </button>
                 )}
-                <button className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                <button className="btn btn-secondary" style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
                   {t('jeira.cancelar')}
                 </button>
               </div>

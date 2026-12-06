@@ -261,7 +261,7 @@ export default function EditarCooperativaPage() {
           <button
             type="button"
             className="btn btn-secondary"
-            style={{ ...{ flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', margin: 0 }, color: '#662d91', borderColor: 'var(--cor-logo)' }}
+            style={{ ...{ flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', margin: 0 }, color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }}
             onClick={eliminar}
             disabled={aEliminar}
           >

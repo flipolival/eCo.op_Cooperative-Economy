@@ -232,7 +232,7 @@ export default function EditarProjetoJeiraPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('jeira.aGuardar') : t('jeira.guardarAlteracoes')}
           </button>
-          <button type="button" className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={eliminarProjeto}>
+          <button type="button" className="btn btn-secondary" style={{ color: 'var(--cor-botao)', borderColor: 'var(--cor-botao)' }} onClick={eliminarProjeto}>
             {t('jeira.eliminarProjeto')}
           </button>
         </div>

@@ -202,14 +202,14 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a
               href={`/perfil/cooperativa/produtores?cooperativa=${id}`}
               className="btn btn-secondary"
-              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-botao)', color: 'var(--cor-botao)' }}
             >
               <T k="coop.botaoMensalidade" />
             </a>
             <a
               href={`/cooperativas/${id}/editar`}
               className="btn btn-secondary"
-              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-botao)', color: 'var(--cor-botao)' }}
             >
               <T k="coop.botaoEditar" />
             </a>
