@@ -1742,12 +1742,12 @@ export const EN: Record<string, string> = {
   'pubu.enviarMensagem': 'Send message',
   'pubu.localidade': 'Location',
   'pubu.website': 'Website',
-  'pubu.admin.mudarFoto': 'Change photo (admin)',
-  'pubu.admin.removerFoto': 'Remove photo (admin)',
-  'pubu.admin.confirmarRemover': 'Remove this user\'s photo?',
-  'pubu.admin.fotoAtualizada': 'Photo updated.',
-  'pubu.admin.fotoRemovida': 'Photo removed.',
-  'pubu.admin.erro': 'Could not change the photo.',
+  'fotosadmin.abrir': 'Change listing photos (admin)',
+  'fotosadmin.guardar': 'Save photos',
+  'fotosadmin.aGuardar': 'Saving…',
+  'fotosadmin.cancelar': 'Cancel',
+  'fotosadmin.guardada': 'Photos updated.',
+  'fotosadmin.erro': 'Could not save the photos.',
 
   // Lista de notificações
   'notl.aCarregar': 'Loading...',

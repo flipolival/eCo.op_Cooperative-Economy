@@ -1748,12 +1748,12 @@ export const PT: Record<string, string> = {
   'pubu.enviarMensagem': 'Enviar mensagem',
   'pubu.localidade': 'Localidade',
   'pubu.website': 'Página',
-  'pubu.admin.mudarFoto': 'Mudar foto (admin)',
-  'pubu.admin.removerFoto': 'Remover foto (admin)',
-  'pubu.admin.confirmarRemover': 'Remover a foto deste utilizador?',
-  'pubu.admin.fotoAtualizada': 'Foto atualizada.',
-  'pubu.admin.fotoRemovida': 'Foto removida.',
-  'pubu.admin.erro': 'Não foi possível alterar a foto.',
+  'fotosadmin.abrir': 'Mudar fotos do anúncio (admin)',
+  'fotosadmin.guardar': 'Guardar fotos',
+  'fotosadmin.aGuardar': 'A guardar…',
+  'fotosadmin.cancelar': 'Cancelar',
+  'fotosadmin.guardada': 'Fotos atualizadas.',
+  'fotosadmin.erro': 'Não foi possível guardar as fotos.',
 
   // Lista de notificações
   'notl.aCarregar': 'A carregar...',

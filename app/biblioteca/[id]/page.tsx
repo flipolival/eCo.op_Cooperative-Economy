@@ -9,6 +9,7 @@ import { calcularCustoEmprestimo, obterSaldoAtual, SALDO_MINIMO } from '@/lib/bo
 import { useLocale } from '@/lib/i18n'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 import { formatarData } from '@/lib/formatarData'
+import FotosAnuncioAdmin from '@/components/FotosAnuncioAdmin'
 
 export default function ItemDetalhePage() {
   const router = useRouter()
@@ -193,6 +194,13 @@ export default function ItemDetalhePage() {
             {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
           </form>
         )}
+        <FotosAnuncioAdmin
+          tabela="biblioteca_itens"
+          id={item.id}
+          titulo={item.titulo}
+          fotos={item.fotos_urls?.length ? item.fotos_urls : item.foto_url ? [item.foto_url] : []}
+          aoGuardar={(fotos) => setItem({ ...item, fotos_urls: fotos, foto_url: fotos[0] || null })}
+        />
       </div>
     </section>
   )

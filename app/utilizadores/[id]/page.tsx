@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase-server'
 import type { Perfil } from '@/lib/supabase'
 import T from '@/components/T'
-import FotoUtilizadorAdmin from '@/components/FotoUtilizadorAdmin'
 
 export const dynamic = 'force-dynamic'
 
@@ -91,8 +90,6 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
       </div>
 
       <a href={`/mensagens/${id}`} className="btn btn-secondary"><T k="pubu.enviarMensagem" /></a>
-
-      <FotoUtilizadorAdmin userId={id} temFoto={!!perfil.foto_url} />
     </section>
   )
 }

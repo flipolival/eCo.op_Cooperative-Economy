@@ -9,6 +9,7 @@ import T from '@/components/T'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 import { getCooperativaConfirmada } from '@/lib/cooperativa'
 import { achatarCategorias } from '@/lib/relacoes'
+import FotosAnuncioAdmin from '@/components/FotosAnuncioAdmin'
 
 export const dynamic = 'force-dynamic'
 
@@ -266,6 +267,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
           O pagamento e a entrega são combinados diretamente entre o produtor e o
           consumidor. A plataforma não intervém nem se responsabiliza pela transação.
         </p>
+        <FotosAnuncioAdmin tabela="produtos" id={produto.id} titulo={produto.titulo} fotos={produto.fotos || []} />
       </div>
     </section>
   )

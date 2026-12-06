@@ -17,6 +17,7 @@ import {
 } from '@/lib/jeira'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
+import FotosAnuncioAdmin from '@/components/FotosAnuncioAdmin'
 
 export default function ProjetoJeiraDetalhePage() {
   const { t } = useLocale()
@@ -286,6 +287,13 @@ export default function ProjetoJeiraDetalhePage() {
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>
       )}
+      <FotosAnuncioAdmin
+        tabela="jeira_projetos"
+        id={projeto.id}
+        titulo={projeto.titulo}
+        fotos={projeto.fotos_urls || []}
+        aoGuardar={(fotos) => setProjeto({ ...projeto, fotos_urls: fotos })}
+      />
     </section>
   )
 }

@@ -8,6 +8,7 @@ import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { MaterialCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
+import FotosAnuncioAdmin from '@/components/FotosAnuncioAdmin'
 
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -277,6 +278,13 @@ export default function MaterialCircularDetalhePage() {
             {t('msg.ouMensagemDireta')}
           </a>
         )}
+        <FotosAnuncioAdmin
+          tabela="materiais_circulares"
+          id={material.id}
+          titulo={material.titulo}
+          fotos={material.fotos_urls?.length ? material.fotos_urls : material.foto_url ? [material.foto_url] : []}
+          aoGuardar={(fotos) => setMaterial({ ...material, fotos_urls: fotos, foto_url: fotos[0] || null })}
+        />
       </div>
     </section>
   )

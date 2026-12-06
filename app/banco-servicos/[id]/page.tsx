@@ -9,6 +9,7 @@ import type { ServicoBoleto, DisponibilidadeServico } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 import { formatarData } from '@/lib/formatarData'
+import FotosAnuncioAdmin from '@/components/FotosAnuncioAdmin'
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
@@ -211,6 +212,13 @@ export default function ServicoDetalhePage() {
             {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
           </form>
         )}
+        <FotosAnuncioAdmin
+          tabela="boletos_servicos"
+          id={servico.id}
+          titulo={servico.titulo}
+          fotos={servico.fotos_urls?.length ? servico.fotos_urls : servico.foto_url ? [servico.foto_url] : []}
+          aoGuardar={(fotos) => setServico({ ...servico, fotos_urls: fotos, foto_url: fotos[0] || null })}
+        />
       </div>
     </section>
   )
