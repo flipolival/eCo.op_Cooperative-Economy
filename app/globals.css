@@ -5,6 +5,7 @@
   --cor-logo: #662d91; /* roxo do logo */
   --cor-botao: #684868; /* malva: botões */
   --cor-botao-hover: #523952;
+  --cor-cabecalho: #662d91; /* roxo do cabeçalho (links do menu, contadores) */
   --terra-suave: rgba(77, 95, 79, 0.16);
   --vermelho-terra: rgba(193, 99, 59, 0.16);
   --creme: rgba(77, 95, 79, 0.1);
@@ -117,9 +118,9 @@ h1, h2, h3 {
   font-size: 0.95rem;
 }
 
-.site-header nav a:hover { color: var(--terra); }
+.site-header nav a:hover { color: var(--cor-cabecalho); }
 .site-header nav a[aria-current="page"] {
-  color: var(--terra);
+  color: var(--cor-cabecalho);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
