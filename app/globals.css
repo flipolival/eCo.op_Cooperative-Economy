@@ -1,10 +1,10 @@
 :root {
   --verde-oliva: #4d5f4f;
   --verde-escuro: #2b3018;
-  --terra: #470047;
+  --terra: #684868;
   --cor-logo: #662d91; /* roxo do logo */
-  --cor-botao: #470047; /* roxo escuro: botões */
-  --cor-botao-hover: #2e002e;
+  --cor-botao: #684868; /* malva: botões */
+  --cor-botao-hover: #523952;
   --terra-suave: rgba(77, 95, 79, 0.16);
   --vermelho-terra: rgba(193, 99, 59, 0.16);
   --creme: rgba(77, 95, 79, 0.1);

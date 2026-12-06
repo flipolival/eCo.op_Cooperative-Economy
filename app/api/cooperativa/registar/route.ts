@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
       <h2 style="color: #2b3018;">Novo registo de cooperativa</h2>
       <p><strong>${escaparHtml(perfil?.nome_exibicao || 'Alguém')}</strong> pediu para registar a cooperativa <strong>${escaparHtml(nome)}</strong>.</p>
       <p>Email da cooperativa: ${escaparHtml(email)}<br>Ramos: ${escaparHtml(ramos.join(', '))}<br>Localidade: ${escaparHtml(localidade)}${ponto ? ` (${ponto.lat.toFixed(4)}, ${ponto.lng.toFixed(4)})` : ''}</p>
-      <p><a href="${siteUrl}/admin/cooperativas" style="background: #470047; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
+      <p><a href="${siteUrl}/admin/cooperativas" style="background: #684868; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
     </div>`,
   })
 
