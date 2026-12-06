@@ -6,6 +6,7 @@ import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import type { Produto, Categoria } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
+import PesquisaImagensWeb from '@/components/PesquisaImagensWeb'
 import { ordenarCategorias } from '@/lib/categorias'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -471,6 +472,10 @@ export default function ProdutosProdutorPage() {
                       onChange={(e) => setEdFotosNovas(e.target.files ? Array.from(e.target.files) : [])}
                     />
                   </label>
+                  <PesquisaImagensWeb
+                    termoInicial={edTitulo}
+                    onEscolher={(ficheiro) => setEdFotosNovas((fs) => [...fs, ficheiro])}
+                  />
                   {erroEdicao && <p className="form-mensagem form-mensagem--erro">{erroEdicao}</p>}
                   <div className="form-row">
                     <button type="submit" className="btn btn-primary" disabled={aGuardarEdicao}>

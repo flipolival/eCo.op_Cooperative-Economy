@@ -458,6 +458,7 @@ export default function BancoServicosPage() {
               onRemoverExistente={() => {}}
               ficheirosNovos={fotos}
               onChangeFicheirosNovos={setFotos}
+              pesquisaWeb={{ termoInicial: titulo }}
             />
           </label>
 

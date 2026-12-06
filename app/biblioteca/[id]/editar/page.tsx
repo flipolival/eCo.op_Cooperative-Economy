@@ -210,6 +210,7 @@ export default function EditarItemPage() {
             onRemoverExistente={(url) => setFotosExistentes((fs) => fs.filter((f) => f !== url))}
             ficheirosNovos={fotosNovas}
             onChangeFicheirosNovos={setFotosNovas}
+            pesquisaWeb={{ termoInicial: titulo }}
           />
         </label>
         <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>

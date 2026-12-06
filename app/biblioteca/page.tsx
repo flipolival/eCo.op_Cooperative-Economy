@@ -395,6 +395,7 @@ export default function BibliotecaPage() {
               onRemoverExistente={() => {}}
               ficheirosNovos={fotos}
               onChangeFicheirosNovos={setFotos}
+              pesquisaWeb={{ termoInicial: titulo }}
             />
           </label>
 

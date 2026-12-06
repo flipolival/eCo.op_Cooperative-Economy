@@ -251,6 +251,7 @@ function JeiraConteudo() {
               onRemoverExistente={() => {}}
               ficheirosNovos={fotos}
               onChangeFicheirosNovos={setFotos}
+              pesquisaWeb={{ termoInicial: titulo }}
             />
           </label>
           <div className="form-row">

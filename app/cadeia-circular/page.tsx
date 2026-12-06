@@ -513,6 +513,7 @@ export default function CadeiaCircularPage() {
               onRemoverExistente={() => {}}
               ficheirosNovos={fotos}
               onChangeFicheirosNovos={setFotos}
+              pesquisaWeb={{ termoInicial: titulo }}
             />
           </label>
 

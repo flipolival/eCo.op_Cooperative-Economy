@@ -173,6 +173,7 @@ export default function EditarProjetoJeiraPage() {
             onRemoverExistente={(url) => setFotosExistentes((fs) => fs.filter((f) => f !== url))}
             ficheirosNovos={fotosNovas}
             onChangeFicheirosNovos={setFotosNovas}
+            pesquisaWeb={{ termoInicial: titulo }}
           />
         </label>
         <div className="form-row">
