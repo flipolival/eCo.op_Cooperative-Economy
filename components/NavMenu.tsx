@@ -19,6 +19,7 @@ import {
   IconeJeira,
   IconeComunidade,
   IconeCooperativa,
+  IconeInfo,
 } from './Icones'
 import Link from 'next/link'
 
@@ -169,6 +170,10 @@ export default function NavMenu() {
         )}
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
+        )}
+        {/* Último ponto do menu. Por agora só para administradores. */}
+        {autenticado && ehAdmin && (
+          <Link href="/informacao-produtores" aria-current={ativo('/informacao-produtores') ? 'page' : undefined}><IconeInfo /> {t('nav.infoProdutores')}</Link>
         )}
         {!autenticado && (
           <>
