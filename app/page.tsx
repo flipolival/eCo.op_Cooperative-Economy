@@ -100,6 +100,13 @@ export default function HomePage() {
         )}
       </section>
 
+      <section className="home-comunidade">
+        <h2>{t('home.comunidade.titulo')}</h2>
+        <p>{t('home.comunidade.texto')}</p>
+        <p>{t('home.comunidade.cooperativas')}</p>
+        <a href="/comunidades" className="btn btn-primary">{t('home.comunidade.botao')}</a>
+      </section>
+
       <section className="about home-sobre">
         <div className="home-sobre-texto">
           <h2>{t('home.inicio.titulo')}</h2>
