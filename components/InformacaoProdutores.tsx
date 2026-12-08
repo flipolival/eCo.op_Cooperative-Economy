@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useLocale } from '@/lib/i18n'
+import GuiaComecarNegocio from '@/components/GuiaComecarNegocio'
 
 type Pagina = 'inicio' | 'comecar' | 'apoios' | 'legislacao'
 
@@ -10,9 +11,6 @@ const ENTRADAS = [
   { id: 'apoios', href: '/informacao-produtores/apoios-financiamento' },
   { id: 'legislacao', href: '/informacao-produtores/legislacao' },
 ] as const
-
-// Formas de organização que o guia "Como começar o teu negócio" vai comparar.
-const FORMAS = ['associacao', 'cooperativa', 'empresa', 'organizacao'] as const
 
 const cartao = {
   background: 'white',
@@ -24,7 +22,8 @@ const cartao = {
 
 /**
  * Páginas de "Informação para produtores": a página inicial reencaminha para as
- * três páginas de conteúdo. O conteúdo das três está ainda em preparação.
+ * três páginas de conteúdo. O guia "Como começar o teu negócio" já tem conteúdo;
+ * as outras duas estão ainda em preparação.
  */
 export default function InformacaoProdutores({ pagina }: { pagina: Pagina }) {
   const { t } = useLocale()
@@ -52,13 +51,7 @@ export default function InformacaoProdutores({ pagina }: { pagina: Pagina }) {
       <h1>{t(`info.${pagina}.titulo`)}</h1>
       <p>{t(`info.${pagina}.desc`)}</p>
 
-      {pagina === 'comecar' &&
-        FORMAS.map((forma) => (
-          <div key={forma} style={cartao}>
-            <strong>{t(`info.forma.${forma}`)}</strong>
-            <p style={{ margin: '0.3rem 0 0', color: 'var(--texto-suave)' }}>{t('info.emPreparacao')}</p>
-          </div>
-        ))}
+      {pagina === 'comecar' && <GuiaComecarNegocio />}
 
       {pagina !== 'comecar' && <p style={{ ...cartao, color: 'var(--texto-suave)' }}>{t('info.emPreparacao')}</p>}
     </section>
