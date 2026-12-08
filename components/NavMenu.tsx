@@ -159,14 +159,14 @@ export default function NavMenu() {
         {autenticado && (
           <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined}><IconePessoa /> {t('nav.meuPerfil')}</a>
         )}
+        {autenticado && seccoes.mensagens && (
+          <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
+        )}
         {autenticado && (
           <Link href="/comunidades" aria-current={ativo('/comunidades') ? 'page' : undefined}><IconeComunidade /> {t('nav.minhasComunidades')}</Link>
         )}
         {autenticado && (
           <Link href="/perfil/cooperativa" aria-current={ativo('/perfil/cooperativa') ? 'page' : undefined}><IconeCooperativa /> {t('nav.minhasCooperativas')}</Link>
-        )}
-        {autenticado && seccoes.mensagens && (
-          <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
         )}
         {/* Visível a todos; para o administrador fica imediatamente antes de "Admin". */}
         <Link href="/informacao-produtores" aria-current={ativo('/informacao-produtores') ? 'page' : undefined}><IconeInfo /> {t('nav.infoProdutores')}</Link>
