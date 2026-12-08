@@ -39,7 +39,7 @@ const FORMAS: Forma[] = [
   },
   {
     id: 'empresa',
-    saber: 3,
+    saber: 4,
     passos: 2,
     ligacoes: [
       'https://www2.gov.pt/inicio/espaco-empresa/escolher-a-forma-legal-da-sua-empresa',
@@ -52,8 +52,10 @@ const FORMAS: Forma[] = [
     saber: 3,
     passos: 3,
     ligacoes: [
+      'https://data.dre.pt/eli/port/298/2019/09/09/p/dre',
       'https://joram.madeira.gov.pt/joram/1serie/Ano%20de%202020/ISerie-145-2020-08-03sup2.pdf',
       'https://joram.madeira.gov.pt/joram/1serie/Ano%20de%202024/ISerie-160-2024-10-10sup3.pdf',
+      'https://iama.azores.gov.pt/wp-content/uploads/2025/08/512-II-Despacho-2025-03-07.pdf',
     ],
   },
 ]
