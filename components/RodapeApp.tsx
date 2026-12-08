@@ -32,7 +32,7 @@ export default function RodapeApp() {
           <Link href="/como-funciona">{t('footer.comoFunciona')}</Link>
           <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T&apos;inspirar</a>
           <Link href="/cooperativas">{t('footer.cooperativasRegistadas')}</Link>
-          {ehAdmin && <Link href="/informacao-produtores">{t('nav.infoProdutores')}</Link>}
+          <Link href="/informacao-produtores">{t('nav.infoProdutores')}</Link>
           <Link href="/contacto">{t('footer.contacto')}</Link>
         </div>
       </div>

@@ -18,6 +18,7 @@ type Forma = {
   id: 'associacao' | 'cooperativa' | 'empresa' | 'organizacao'
   saber: number // quantos pontos em "O que precisas de saber" (guia.<id>.p1..pN)
   passos: number // quantos passos (guia.<id>.s1..sN)
+  recomendacao?: boolean // mostra o bloco "Recomendação" (guia.<id>.recomendacao) antes das ligações
   ligacoes: string[] // URLs oficiais; o texto de cada uma é guia.<id>.l1..lN
 }
 
@@ -40,8 +41,9 @@ const FORMAS: Forma[] = [
   },
   {
     id: 'empresa',
-    saber: 4,
+    saber: 3,
     passos: 2,
+    recomendacao: true,
     ligacoes: [
       'https://www2.gov.pt/inicio/espaco-empresa/escolher-a-forma-legal-da-sua-empresa',
       'https://www.gov.pt/servicos/criar-uma-empresa-na-hora',
@@ -116,6 +118,13 @@ export default function GuiaComecarNegocio() {
               <li key={n} style={{ marginBottom: '0.3rem' }}>{t(`guia.${forma.id}.s${n}`)}</li>
             ))}
           </ol>
+
+          {forma.recomendacao && (
+            <>
+              <h3 style={subtitulo}>{t('guia.rotulo.recomendacao')}</h3>
+              <p style={{ margin: 0 }}>{t(`guia.${forma.id}.recomendacao`)}</p>
+            </>
+          )}
 
           <h3 style={subtitulo}>{t('guia.rotulo.ligacoes')}</h3>
           <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>

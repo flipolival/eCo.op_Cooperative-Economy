@@ -168,12 +168,10 @@ export default function NavMenu() {
         {autenticado && seccoes.mensagens && (
           <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
         )}
+        {/* Visível a todos; para o administrador fica imediatamente antes de "Admin". */}
+        <Link href="/informacao-produtores" aria-current={ativo('/informacao-produtores') ? 'page' : undefined}><IconeInfo /> {t('nav.infoProdutores')}</Link>
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
-        )}
-        {/* Último ponto do menu. Por agora só para administradores. */}
-        {autenticado && ehAdmin && (
-          <Link href="/informacao-produtores" aria-current={ativo('/informacao-produtores') ? 'page' : undefined}><IconeInfo /> {t('nav.infoProdutores')}</Link>
         )}
         {!autenticado && (
           <>

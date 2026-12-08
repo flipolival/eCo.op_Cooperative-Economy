@@ -8,7 +8,7 @@ export const revalidate = 3600
 const POR_TABELA = 1000
 
 /** Páginas fixas, públicas. */
-const PAGINAS = ['', '/sobre', '/como-funciona', '/contacto', '/produtos', '/cooperativas']
+const PAGINAS = ['', '/sobre', '/como-funciona', '/contacto', '/produtos', '/cooperativas', '/informacao-produtores', '/informacao-produtores/comecar-negocio', '/informacao-produtores/apoios-financiamento', '/informacao-produtores/legislacao']
 
 /** Tabelas com página pública de detalhe, e o filtro que deixa só o que está visível. */
 const DETALHES: Array<{ tabela: string; rota: string; filtro?: [string, boolean] }> = [
