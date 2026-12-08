@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useLocale } from '@/lib/i18n'
 import GuiaComecarNegocio from '@/components/GuiaComecarNegocio'
 import LegislacaoProdutores from '@/components/LegislacaoProdutores'
+import ApoiosProdutores from '@/components/ApoiosProdutores'
 
 type Pagina = 'inicio' | 'comecar' | 'apoios' | 'legislacao'
 
@@ -23,8 +24,7 @@ const cartao = {
 
 /**
  * Páginas de "Informação para produtores": a página inicial reencaminha para as
- * três páginas de conteúdo. O guia "Como começar o teu negócio" e a legislação já têm conteúdo;
- * os apoios estão ainda em preparação.
+ * três páginas de conteúdo (guia para começar o negócio, apoios e legislação).
  */
 export default function InformacaoProdutores({ pagina }: { pagina: Pagina }) {
   const { t } = useLocale()
@@ -56,7 +56,7 @@ export default function InformacaoProdutores({ pagina }: { pagina: Pagina }) {
 
       {pagina === 'legislacao' && <LegislacaoProdutores />}
 
-      {pagina === 'apoios' && <p style={{ ...cartao, color: 'var(--texto-suave)' }}>{t('info.emPreparacao')}</p>}
+      {pagina === 'apoios' && <ApoiosProdutores />}
     </section>
   )
 }
