@@ -156,11 +156,11 @@ export default function NavMenu() {
           <Link href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><IconeConversa /> {t('nav.forum')}</Link>
         )}
         {autenticado !== null && <hr className="nav-divisor" />}
-        {autenticado && (
-          <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined}><IconePessoa /> {t('nav.meuPerfil')}</a>
-        )}
         {autenticado && seccoes.mensagens && (
           <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
+        )}
+        {autenticado && (
+          <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined}><IconePessoa /> {t('nav.meuPerfil')}</a>
         )}
         {autenticado && (
           <Link href="/comunidades" aria-current={ativo('/comunidades') ? 'page' : undefined}><IconeComunidade /> {t('nav.minhasComunidades')}</Link>
