@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useLocale } from '@/lib/i18n'
 
 /**
@@ -25,7 +26,7 @@ const FORMAS: Forma[] = [
     id: 'associacao',
     saber: 3,
     passos: 3,
-    ligacoes: ['https://eportugal.gov.pt/servicos/criar-uma-associacao-na-hora', 'https://ide.madeira.gov.pt'],
+    ligacoes: ['https://eportugal.gov.pt/servicos/criar-uma-associacao-na-hora'],
   },
   {
     id: 'cooperativa',
@@ -44,7 +45,6 @@ const FORMAS: Forma[] = [
     ligacoes: [
       'https://www2.gov.pt/inicio/espaco-empresa/escolher-a-forma-legal-da-sua-empresa',
       'https://www.gov.pt/servicos/criar-uma-empresa-na-hora',
-      'https://ide.madeira.gov.pt',
     ],
   },
   {
@@ -53,9 +53,9 @@ const FORMAS: Forma[] = [
     passos: 3,
     ligacoes: [
       'https://data.dre.pt/eli/port/298/2019/09/09/p/dre',
-      'https://joram.madeira.gov.pt/joram/1serie/Ano%20de%202020/ISerie-145-2020-08-03sup2.pdf',
-      'https://joram.madeira.gov.pt/joram/1serie/Ano%20de%202024/ISerie-160-2024-10-10sup3.pdf',
-      'https://iama.azores.gov.pt/wp-content/uploads/2025/08/512-II-Despacho-2025-03-07.pdf',
+      'https://diariodarepublica.pt/dr/detalhe/portaria/141-2021-166658187',
+      'https://eur-lex.europa.eu/eli/reg/2013/1308/oj',
+      '/informacao-produtores/legislacao#regioes',
     ],
   },
 ]
@@ -121,9 +121,13 @@ export default function GuiaComecarNegocio() {
           <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
             {forma.ligacoes.map((href, i) => (
               <li key={href} style={{ marginBottom: '0.3rem' }}>
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  {t(`guia.${forma.id}.l${i + 1}`)}
-                </a>
+                {href.startsWith('/') ? (
+                  <Link href={href}>{t(`guia.${forma.id}.l${i + 1}`)}</Link>
+                ) : (
+                  <a href={href} target="_blank" rel="noopener noreferrer">
+                    {t(`guia.${forma.id}.l${i + 1}`)}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
